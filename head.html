@@ -379,60 +379,60 @@ table.dict.adj { font-size: 12px; } table.dict.adj td, table.dict.adj th { white
 .ovcol.tri[class*="fr-"] { border-top: 4px solid var(--fr); background: color-mix(in srgb, var(--fr) 6%, var(--bg)); }
 .ovcol.tri[class*="fr-"] > h3 { color: var(--fr); }
 
-/* ---- colour-field style (oru3 page first; #overview.cf). Each card is a flat, full-width field in one of the
+/* ---- colour-field style (oru3 page first; :is(#overview, #setup, #explore).cf). Each card is a flat, full-width field in one of the
    route colours, square corners everywhere, Archivo for type; figures and controls sit on plain panels. */
-#overview.cf { --gro: 'VarPhi', 'Archivo', 'Helvetica Neue', Arial, sans-serif; margin-top: -20px; display: flex; flex-direction: column; gap: 0; font-family: var(--gro); font-size: 16px; }
-#overview.cf * { border-radius: 0 !important; }
-#overview.cf > section.card { --field: #d7ceb2; --on: #fff; --onsoft: rgba(255,255,255,.86);
+:is(#overview, #setup, #explore).cf { --gro: 'VarPhi', 'Archivo', 'Helvetica Neue', Arial, sans-serif; margin-top: -20px; display: flex; flex-direction: column; gap: 0; font-family: var(--gro); font-size: 16px; }
+:is(#overview, #setup, #explore).cf * { border-radius: 0 !important; }
+:is(#overview, #setup, #explore).cf > section.card { --field: #d7ceb2; --on: #fff; --onsoft: rgba(255,255,255,.86);
   background: var(--field); color: var(--on); border: 0; padding: 44px 8px 48px; gap: 16px;
   box-shadow: 0 0 0 100vmax var(--field); clip-path: inset(0 -100vmax); position: relative; }
-#overview.cf > section.card + section.card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; --hl: rgba(0,0,0,.55); background: var(--hl);
+:is(#overview, #setup, #explore).cf > section.card + section.card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; --hl: rgba(0,0,0,.55); background: var(--hl);
   box-shadow: -1000px 0 0 var(--hl), 1000px 0 0 var(--hl), -2000px 0 0 var(--hl), 2000px 0 0 var(--hl), -3000px 0 0 var(--hl), 3000px 0 0 var(--hl); } /* hairline between fields; shadows bleed it full-width without adding scroll overflow */
-#overview.cf .ovcol.tri[class*="fr-"] .graphwrap, #overview.cf .ovcol.tri[class*="fr-"] .cubebox, #overview.cf .ovcol.tri[class*="fr-"] .ovinfo, #overview.cf .ovcol.tri[class*="fr-"] .ghost:not(.on), #overview.cf .ovcol.tri[class*="fr-"] .animbox { background: transparent !important; }
-#overview.cf .ovcol.tri[class*="fr-"] { background: color-mix(in srgb, var(--fr) 7%, #ffffff); }
+:is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .graphwrap, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .cubebox, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .ovinfo, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .ghost:not(.on), :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .animbox { background: transparent !important; }
+:is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] { background: color-mix(in srgb, var(--fr) 7%, #ffffff); }
 #ov-flows .routechips.teal { justify-content: center; justify-self: center; align-self: center; margin: 0 auto; }
 #ov-flows .routechips.teal .rchip { padding: 8px 14px; gap: 4px; }
-#overview.cf > section.card:nth-of-type(5n+1) { --field: #6c809a; } /* Slate Grey, continues the header */
-#overview.cf > section.card:nth-of-type(5n+2) { --field: #d7ceb2; --on: #222222; --onsoft: rgba(34,34,34,.82); } /* Sand Dune */
-#overview.cf > section.card:nth-of-type(5n+3) { --field: #3b1c32; } /* Midnight Violet */
-#overview.cf > section.card:nth-of-type(5n+4) { --field: #bb342f; } /* Tomato Jam */
-#overview.cf > section.card:nth-of-type(5n+5) { --field: #3a3f47; } /* Graphite (user's pick to replace Carbon Black) */
-#overview.cf .card > h2 { font: 800 clamp(28px, 3.1vw, 40px)/1.05 var(--gro); letter-spacing: -0.01em; color: var(--on); text-wrap: balance; }
-#overview.cf .card h3.ovsub { font: 700 24px/1.15 var(--gro); color: var(--on); margin-top: 20px; }
-#overview.cf .card > .intro, #overview.cf .card > p.intro, #overview.cf .ovcol > p.intro { color: var(--onsoft); font-size: 17px; line-height: 1.5; max-width: none; margin: 0; }
-#overview.cf .card > .row .sl, #overview.cf .card > .row .chk, #overview.cf .card > .row .optlab, #overview.cf .card > .row .hint { color: var(--on); font-weight: 600; }
+:is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+1) { --field: #6c809a; } /* Slate Grey, continues the header */
+:is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+2) { --field: #d7ceb2; --on: #222222; --onsoft: rgba(34,34,34,.82); } /* Sand Dune */
+:is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+3) { --field: #3b1c32; } /* Midnight Violet */
+:is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+4) { --field: #bb342f; } /* Tomato Jam */
+:is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+5) { --field: #3a3f47; } /* Graphite (user's pick to replace Carbon Black) */
+:is(#overview, #setup, #explore).cf .card > h2 { font: 800 clamp(28px, 3.1vw, 40px)/1.05 var(--gro); letter-spacing: -0.01em; color: var(--on); text-wrap: balance; }
+:is(#overview, #setup, #explore).cf .card h3.ovsub { font: 700 24px/1.15 var(--gro); color: var(--on); margin-top: 20px; }
+:is(#overview, #setup, #explore).cf .card > .intro, :is(#overview, #setup, #explore).cf .card > p.intro, :is(#overview, #setup, #explore).cf .ovcol > p.intro { color: var(--onsoft); font-size: 17px; line-height: 1.5; max-width: none; margin: 0; }
+:is(#overview, #setup, #explore).cf .card > .row .sl, :is(#overview, #setup, #explore).cf .card > .row .chk, :is(#overview, #setup, #explore).cf .card > .row .optlab, :is(#overview, #setup, #explore).cf .card > .row .hint { color: var(--on); font-weight: 600; }
 /* panels: everything you read closely or click sits on a plain panel */
-#overview.cf .graphwrap, #overview.cf .cubebox, #overview.cf .ovcol.tri, #overview.cf .verdict, #overview.cf .ovinfo, #overview.cf .routechips .rchip, #overview.cf .ghost, #overview.cf .animbox,
-#overview.cf .sliders, #overview.cf .fvals, #overview.cf .twstack { background: var(--surface); color: var(--ink); }
-#overview.cf .twstack { padding: 8px; }
-#overview.cf .ovcol.grow > .sliders, #overview.cf .ovcol.grow > .fvals { padding: 10px 14px; }
-#overview.cf .ovcol.grow > .fvals { color: #12908e; }
-#overview.cf .ovinfo, #overview.cf .verdict { padding: 10px 14px; }
-#overview.cf .ovcol .hint { color: var(--onsoft); }
-#overview.cf .ovcol.tri .hint, #overview.cf .ovcol.tri p { color: var(--muted); }
-#overview.cf .ovcol.tri { border: 0; border-top: 8px solid var(--fr, var(--ink)); padding: 16px; }
-#overview.cf .ovcol.tri > h3 { font: 800 20px var(--gro); color: var(--fr, var(--ink)); }
-#overview.cf .routechips .rchip, #overview.cf .ghost { border: 2px solid transparent; font-family: var(--gro); }
-#overview.cf .routechips .rchip:hover, #overview.cf .ghost:hover { border-color: var(--ink); }
-#overview.cf .ghost.on, #overview.cf .ghost[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-#overview.cf .primary { background: var(--surface); color: var(--ink); font: 800 17px var(--gro); padding: 14px 22px; }
-#overview.cf .card > .row .ghost { background: transparent; color: var(--on); border-color: var(--on); }
-#overview.cf input[type=range] { accent-color: var(--ink); }
-#overview.cf > section.card .row input[type=range] { accent-color: var(--on); }
-#overview.cf .verdict.ok { background: var(--surface); box-shadow: inset 6px 0 0 #2e9e4f; }
-#overview.cf .verdict.bad { background: var(--surface); box-shadow: inset 6px 0 0 #d42a2a; }
-#overview.cf .verdict.done { background: var(--surface); box-shadow: inset 6px 0 0 var(--ink); }
-#overview.cf .exbar { background: #222222; color: #fff; border: 0; box-shadow: none; margin-top: 0; }
-#overview.cf .exbar .hint { color: rgba(255,255,255,.7); }
-#overview.cf .exbar .extitle { font: 800 18px var(--gro); }
-#overview.cf .exbar .exlinks a { color: rgba(255,255,255,.75); font-family: var(--gro); }
-#overview.cf .exbar .exlinks a:hover, #overview.cf .exbar .exlinks a.on { background: rgba(255,255,255,.14); color: #fff; }
-#overview.cf .exbar .ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
-#overview.cf .exbar .primary { background: #d7ceb2; color: #222222; }
-@media (max-width: 700px) { #overview.cf .card > h2 { font-size: 32px; } }
+:is(#overview, #setup, #explore).cf .graphwrap, :is(#overview, #setup, #explore).cf .cubebox, :is(#overview, #setup, #explore).cf .ovcol.tri, :is(#overview, #setup, #explore).cf .verdict, :is(#overview, #setup, #explore).cf .ovinfo, :is(#overview, #setup, #explore).cf .routechips .rchip, :is(#overview, #setup, #explore).cf .ghost, :is(#overview, #setup, #explore).cf .animbox,
+:is(#overview, #setup, #explore).cf .sliders, :is(#overview, #setup, #explore).cf .fvals, :is(#overview, #setup, #explore).cf .twstack { background: var(--surface); color: var(--ink); }
+:is(#overview, #setup, #explore).cf .twstack { padding: 8px; }
+:is(#overview, #setup, #explore).cf .ovcol.grow > .sliders, :is(#overview, #setup, #explore).cf .ovcol.grow > .fvals { padding: 10px 14px; }
+:is(#overview, #setup, #explore).cf .ovcol.grow > .fvals { color: #12908e; }
+:is(#overview, #setup, #explore).cf .ovinfo, :is(#overview, #setup, #explore).cf .verdict { padding: 10px 14px; }
+:is(#overview, #setup, #explore).cf .ovcol .hint { color: var(--onsoft); }
+:is(#overview, #setup, #explore).cf .ovcol.tri .hint, :is(#overview, #setup, #explore).cf .ovcol.tri p { color: var(--muted); }
+:is(#overview, #setup, #explore).cf .ovcol.tri { border: 0; border-top: 8px solid var(--fr, var(--ink)); padding: 16px; }
+:is(#overview, #setup, #explore).cf .ovcol.tri > h3 { font: 800 20px var(--gro); color: var(--fr, var(--ink)); }
+:is(#overview, #setup, #explore).cf .routechips .rchip, :is(#overview, #setup, #explore).cf .ghost { border: 2px solid transparent; font-family: var(--gro); }
+:is(#overview, #setup, #explore).cf .routechips .rchip:hover, :is(#overview, #setup, #explore).cf .ghost:hover { border-color: var(--ink); }
+:is(#overview, #setup, #explore).cf .ghost.on, :is(#overview, #setup, #explore).cf .ghost[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+:is(#overview, #setup, #explore).cf .primary { background: var(--surface); color: var(--ink); font: 800 17px var(--gro); padding: 14px 22px; }
+:is(#overview, #setup, #explore).cf .card > .row .ghost { background: transparent; color: var(--on); border-color: var(--on); }
+:is(#overview, #setup, #explore).cf input[type=range] { accent-color: var(--ink); }
+:is(#overview, #setup, #explore).cf > section.card .row input[type=range] { accent-color: var(--on); }
+:is(#overview, #setup, #explore).cf .verdict.ok { background: var(--surface); box-shadow: inset 6px 0 0 #2e9e4f; }
+:is(#overview, #setup, #explore).cf .verdict.bad { background: var(--surface); box-shadow: inset 6px 0 0 #d42a2a; }
+:is(#overview, #setup, #explore).cf .verdict.done { background: var(--surface); box-shadow: inset 6px 0 0 var(--ink); }
+:is(#overview, #setup, #explore).cf .exbar { background: #222222; color: #fff; border: 0; box-shadow: none; margin-top: 0; }
+:is(#overview, #setup, #explore).cf .exbar .hint { color: rgba(255,255,255,.7); }
+:is(#overview, #setup, #explore).cf .exbar .extitle { font: 800 18px var(--gro); }
+:is(#overview, #setup, #explore).cf .exbar .exlinks a { color: rgba(255,255,255,.75); font-family: var(--gro); }
+:is(#overview, #setup, #explore).cf .exbar .exlinks a:hover, :is(#overview, #setup, #explore).cf .exbar .exlinks a.on { background: rgba(255,255,255,.14); color: #fff; }
+:is(#overview, #setup, #explore).cf .exbar .ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+:is(#overview, #setup, #explore).cf .exbar .primary { background: #d7ceb2; color: #222222; }
+@media (max-width: 700px) { :is(#overview, #setup, #explore).cf .card > h2 { font-size: 32px; } }
 .gobtn { align-self: flex-start; }
-#overview.cf .ovcol.tri .gobtn { align-self: flex-start; background: rgba(0,0,0,.07) !important; border: 1px solid rgba(0,0,0,.18) !important; padding: 7px 14px; font-weight: 600; }
-#overview.cf .ovcol.tri .gobtn:hover { background: rgba(0,0,0,.14) !important; }
+:is(#overview, #setup, #explore).cf .ovcol.tri .gobtn { align-self: flex-start; background: rgba(0,0,0,.07) !important; border: 1px solid rgba(0,0,0,.18) !important; padding: 7px 14px; font-weight: 600; }
+:is(#overview, #setup, #explore).cf .ovcol.tri .gobtn:hover { background: rgba(0,0,0,.14) !important; }
 svg.cube .cvert, svg.cube text { pointer-events: none; }
 /* families in bijection with the simplices (oru3 page) */
 .famwrap { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
@@ -455,8 +455,8 @@ svg.cube .cvert, svg.cube text { pointer-events: none; }
 @media (max-width: 900px) { .famwrap { grid-template-columns: 1fr; } }
 
 /* the user's picks for the last two fields */
-#overview.cf > section#ov-families { --field: #8a6a2b; } /* Ochre */
-#overview.cf > section#ov-general { --field: #55623a; } /* Moss */
+:is(#overview, #setup, #explore).cf > section#ov-families { --field: #8a6a2b; } /* Ochre */
+:is(#overview, #setup, #explore).cf > section#ov-general { --field: #55623a; } /* Moss */
 /* families: four stages, each obtained from the one before */
 .famchain { display: flex; flex-direction: column; gap: 0; }
 .famstage { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 18px; align-items: center; background: var(--surface); color: var(--ink); padding: 16px 18px; }
@@ -484,13 +484,24 @@ svg.cube .cvert, svg.cube text { pointer-events: none; }
 .hsnode .famgrove.mini svg { width: 74px; height: auto; } .hsnode .famgrove.mini .hint { font-size: 9px; } .hsnode .famgrove.mini { gap: 2px; }
 .hsr { font: 600 11px var(--mono); }
 .hsinfo { margin-top: 8px; }
-#overview.cf #ov-hasse .seg .ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); } #overview.cf #ov-hasse .seg .ghost.on { background: #fff; color: var(--ink); }
+:is(#overview, #setup, #explore).cf #ov-hasse .seg .ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); } :is(#overview, #setup, #explore).cf #ov-hasse .seg .ghost.on { background: #fff; color: var(--ink); }
+/* colour fields on the other pages: figures and tables sit on plain panels, loose hints read on the field */
+body.cfpage { background: #222222; }
+:is(#overview, #setup, #explore).cf > section.card .scroll, :is(#overview, #setup, #explore).cf > section.card table.ops, :is(#overview, #setup, #explore).cf > section.card .ops { background: var(--surface); color: var(--ink); padding: 10px; }
+:is(#overview, #setup, #explore).cf > section.card > .hint, :is(#overview, #setup, #explore).cf > section.card > .row > .hint, :is(#overview, #setup, #explore).cf > section.card > p.hint, :is(#overview, #setup, #explore).cf > section.card .tracenote, :is(#overview, #setup, #explore).cf > section.card .sizenote, :is(#overview, #setup, #explore).cf > section.card > .row .optlab { color: var(--onsoft); }
+:is(#overview, #setup, #explore).cf > section.card .scroll .hint, :is(#overview, #setup, #explore).cf > section.card .ops .hint { color: var(--muted); }
+:is(#overview, #setup, #explore).cf > section.card .legend .lg { color: var(--on); }
+:is(#overview, #setup, #explore).cf > section.card h2 { font: 800 clamp(26px, 2.6vw, 34px)/1.1 var(--gro); color: var(--on); letter-spacing: -0.01em; }
+:is(#overview, #setup, #explore).cf > section.card > h2 { font-size: clamp(28px, 3.1vw, 40px); }
+:is(#overview, #setup, #explore).cf > section.card .step { background: var(--surface); color: var(--ink); }
+:is(#overview, #setup, #explore).cf > section.card .step .hint { color: var(--muted); }
+:is(#overview, #setup, #explore).cf > section.card .ghost:disabled { color: var(--onsoft); border-color: var(--onsoft); opacity: .6; }
 /* on the oru3 page the header is a Carbon Black bar above the first (Slate Grey) field */
 body.cfpage header.top { background: #222222; border-bottom: 0; color: #fff; }
 body.cfpage header.top { padding-left: max(24px, calc((100% - 1180px) / 2 + 24px)); padding-right: max(24px, calc((100% - 1180px) / 2 + 24px)); font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
 body.cfpage header.top h1 { color: #fff; font: 800 24px/1.1 'Archivo', 'Helvetica Neue', Arial, sans-serif; } body.cfpage header.top h1 small { font: 400 13px/1.4 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
 body.cfpage nav.stages button { font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
-#overview.cf #ov-flows .routechips .rchip.on { background: #d5efed; border-color: #12908e; } body.cfpage header.top h1 small { color: rgba(255,255,255,.8); }
+:is(#overview, #setup, #explore).cf #ov-flows .routechips .rchip.on { background: #d5efed; border-color: #12908e; } body.cfpage header.top h1 small { color: rgba(255,255,255,.8); }
 body.cfpage nav.stages button { color: rgba(255,255,255,.78); } body.cfpage nav.stages button:hover:not(:disabled) { color: #fff; }
 body.cfpage nav.stages button[aria-current="step"] { color: #fff; border-bottom-color: #fff; }
 body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }

@@ -331,3 +331,10 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
   - **Example bar link:** "Order".
 - **Objects card colour stripes (TEMPORARY):** five new candidates, since the earlier six were rejected or used: Mulberry #6a2c48, Clay #8b5a42, Moss #55623a, Steel Navy #2f3e57, Ochre #8a6a2b.
 - **Field colours settled (Dec 12):** in order the fields are Slate Grey, Sand Dune, Midnight Violet, Tomato Jam, Graphite (#3a3f47, the Order card), then Ochre #8a6a2b (`#ov-families`) and Moss #55623a (`#ov-general`). Ochre and Moss are set by id in head.html. The temporary colour stripes were removed.
+- **Colour fields on every page (Dec 12):** the style now covers the PS₃ page, the build-your-own stages and Explore.
+  - All colour-field CSS is scoped `:is(#overview, #setup, #explore).cf`, which keeps the id specificity.
+  - `setStage` adds `cf` to the three roots and `cfpage` to the body, so the header is Carbon Black and the page background #222 everywhere.
+  - On every page, sections cycle through the same five-field palette by nth-of-type. Ochre and Moss are pinned by id on the oru₃ page.
+  - Section h2 headings use Archivo 800.
+  - Figures (`.scroll`), operator tables (`.ops`) and the builder step (`.step`) sit on surface panels.
+  - Loose hints, notes and option labels in a section use `--onsoft`.

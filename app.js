@@ -756,7 +756,7 @@
     document.getElementById('setup').hidden = st !== 'setup';
     document.getElementById('explore').hidden = st !== 'explore';
     document.getElementById('overview').hidden = st !== 'overview';
-    if (st !== 'overview') document.body.classList.remove('cfpage');
+    document.body.classList.add('cfpage'); ['overview', 'setup', 'explore'].forEach(function (id) { document.getElementById(id).classList.add('cf'); }); // colour-field style on every page
     if (st === 'setup') renderSetup(); else if (st === 'overview') renderOverview(); else renderExplore();
     updateNav();
   }
@@ -1344,8 +1344,6 @@
   function renderOverview() {
     var root = document.getElementById('overview');
     stopPulse(); ovRedrawers = []; psRedrawers = []; root.textContent = '';
-    root.classList.toggle('cf', state.ovPage !== 'ps'); // colour-field style, trying it on the oru3 page first
-    document.body.classList.toggle('cfpage', state.ovPage !== 'ps'); // header joins the first field
     if (state.ovPage === 'ps') { renderPSOverview(root); return; }
     var D = ovData(), ov = ovState();
     var sP = D.planar.s, rP = D.planar.r, m = rP.meta;
