@@ -338,3 +338,15 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
   - Section h2 headings use Archivo 800.
   - Figures (`.scroll`), operator tables (`.ops`) and the builder step (`.step`) sit on surface panels.
   - Loose hints, notes and option labels in a section use `--onsoft`.
+- **Order card, side panel layout (Dec 12, later):** supersedes the Layout, Edge clicks and Test bullets of the Order card above.
+  - **Layout:** `.hsgrid` with two columns. The left column (`.hsleft`) has the framing toggle, the diagram (`.hsstage`) and, under it, "Show in each node:" (`#ov-hs-obj-*`). The right column is a sticky panel `.hsside#ov-hs-info`.
+  - **Nodes:** each `.hsnode` is tinted with the simplex colour (`color-mix(var(--sc) 30%, white)`, border in the colour), as in the Adjacency card. Sizes: nodeW {clique 190, vine 290, grove 270, pf/if 310}, nodeH {clique 130, vine 170, grove 250, pf/if 96}. Content comes from `hasseNodeContent(Dm, o, kind, tw, k)`.
+    - Grove nodes show the four γ_v trees in a 2×2 grid (`.famgrove.mini`, CSS grid), scaled 0.8. Inside nodes and the side panel, grove labels are 11.5px and the svgs have `overflow: visible`, so long prefixes are not clipped.
+  - **Side panel:** a prompt ("Click an edge…") until an edge is clicked. Then "Simplex X sits above Simplex Y", the Upper and Lower simplices in the chosen object, and the reason from `flipReason(Dm, lo, hi, kind)`:
+    - clique: the two exchanged routes, where they cross, and which leaves on the lower side (with a crossing graph in each simplex's darkened colour);
+    - vine: the branch named t moves from one prefix to another (the raising operator);
+    - grove: the S–Z move at the vertex;
+    - permutation flow: R(t) removes one letter from every word from the tail of t on and writes it right after t;
+    - integer flow: a unit of flow moves.
+  - **Test:** tests/e2e-shot25.js checks the prompt, that the toggle is below the diagram and the panel to its right, and for every edge and every object kind the header, two boxes and the reason text.
+- **Objects card text simplified (Dec 12, later):** shorter captions per stage; the figures are larger (clique ×1.65, vine ×1.75, grove ×1.45) and captions are 16px.
