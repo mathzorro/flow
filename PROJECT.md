@@ -303,3 +303,19 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
 - **Repository:** github.com/mathzorro/flow (public, main branch). GitHub Pages serves index.html at https://mathzorro.github.io/flow/.
   - The source of truth stays in this folder. To publish, copy the files into a clone of the repo, commit and push.
   - The Pages API is not reachable from Claude sessions; the user turned Pages on by hand.
+- **Objects card, reworked (Dec 12, later):** `#ov-families` is now titled "Better ways to record a simplex.", with the subheading "From cliques to permutation flows". This supersedes the six-card grid described above.
+  - **Story:** cliques are awkward to work with; each later object fixes something. The card follows one simplex through four numbered stages:
+    1. Clique, then the step "glue the routes together along their common beginnings";
+    2. Vine, then "cut the tree at each vertex";
+    3. Grove, then "forget the prefixes and keep only the route names";
+    4. Permutation flow, with a toggle (`#ov-fam-pf` / `#ov-fam-if`, state `ov.fam.view`) to the Integer flow and back.
+  - **Removed:** the final summary card.
+  - **Left column:** framing toggle, cube, six simplex chips, and a legend of the four routes (`.famkey`).
+  - **Pointing at a route** (hovering anything with `data-rid` or `data-rids`) dims everything that does not belong to that route, and draws the route along the permutation-flow graph (`.famlane`, via `routeLanes`).
+    - Vine and grove marks carry `data-rids`, the list of routes through that prefix (`routesThrough`), so a route lights up along its whole path.
+  - **Transition card** `#ov-general` is now "What if there are several inflows?". It gives a short explanation (matchings of routes, shuffles), a primary button "See three inflows: PS₃ →" (`#btn-next-ps`) and a text link to build your own (`#btn-start`, class `.linkbtn`).
+  - **Example bar links:** Objects, More inflows.
+  - **Pane titles:** `clamp(28px, 3.1vw, 40px)`, so "Compatible routes define faces of the flow polytope." fits on one line at laptop widths.
+  - **TEMPORARY:** the fifth field (`#ov-families`, formerly Carbon Black) shows six labelled vertical stripes of candidate colours so the user can choose: Deep Teal #24515c, Spruce #2f5141, Ink Blue #2b3f63, Umber #5a4232, Olive #545433, Graphite #3a3f47.
+    - The CSS block is marked TEMPORARY in head.html, and the `.stripelabels` div is in app.js.
+    - Once the user picks, replace it with the chosen colour for nth-of-type(5n+5) and remove the stripes.

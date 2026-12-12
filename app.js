@@ -1764,6 +1764,8 @@
     }
     // the route a prefix runs into by always taking the minimal continuation: its natural label comes from that route
     function minextRoute(o, key) { var P = o.pre[key]; while (P.kids.length) P = o.pre[P.kids[0]]; return P.route; }
+    // every route that runs through a prefix, as ' id id ' for matching
+    function routesThrough(o, key) { var out = []; (function rec(k) { var P = o.pre[k]; if (P.route >= 0) out.push(P.route); P.kids.forEach(rec); })(key); return ' ' + out.join(' ') + ' '; }
     function famLetter(l) { return l[0] === 'x' ? 'x' + sub(l.slice(1)) : 't' + sub(l); }
     function famVine(Dm, o, cc) {
       // the Hasse diagram of the vineyard (one vine here), read left to right; leaves are the 4 routes, the lowest at the bottom
@@ -1774,10 +1776,10 @@
       var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'famsvg', role: 'img', 'aria-label': 'the vine of this simplex' });
       keys.forEach(function (k) { var P = o.pre[k]; if (!P.parent) return; var c = cc.byRoute[minextRoute(o, k)], last = P.items[P.items.length - 1];
         var x1 = colX(P.items.length - 1), x2 = colX(P.items.length), y1 = y(P.parent), y2 = y(k);
-        svg.appendChild(sv('path', { d: 'M' + x1 + ' ' + y1 + ' C' + (x1 + 36) + ' ' + y1 + ' ' + (x2 - 36) + ' ' + y2 + ' ' + x2 + ' ' + y2, 'class': 'famline', stroke: c }));
+        svg.appendChild(sv('path', { d: 'M' + x1 + ' ' + y1 + ' C' + (x1 + 36) + ' ' + y1 + ' ' + (x2 - 36) + ' ' + y2 + ' ' + x2 + ' ' + y2, 'class': 'famline', stroke: c, 'data-rids': routesThrough(o, k) }));
         svg.appendChild(sv('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 6, 'class': 'famedge', 'text-anchor': 'middle', text: lab(last, C.meta(Dm.s)) })); });
       keys.forEach(function (k) { var P = o.pre[k], c = cc.byRoute[minextRoute(o, k)];
-        svg.appendChild(sv('circle', { cx: colX(P.items.length), cy: y(k), r: P.isSplit ? 6 : 4.5, 'class': 'famnode' + (P.isSplit ? ' split' : ''), fill: c, stroke: P.isSplit ? '#222' : '#fff' }));
+        svg.appendChild(sv('circle', { cx: colX(P.items.length), cy: y(k), r: P.isSplit ? 6 : 4.5, 'class': 'famnode' + (P.isSplit ? ' split' : ''), fill: c, stroke: P.isSplit ? '#222' : '#fff', 'data-rids': routesThrough(o, k) }));
         if (P.isSplit || !P.parent) svg.appendChild(sv('text', { x: colX(P.items.length), y: y(k) + 19, 'class': 'famlam', 'text-anchor': 'middle', style: 'fill:' + c, text: famLetter(P.lam) })); });
       return svg;
     }
@@ -1787,13 +1789,13 @@
       for (var v = 0; v <= s.n; v++) {
         var left = []; s.inOrd[v].forEach(function (it) { (o.entries[it] || []).forEach(function (en) { if (v < s.n || it !== 'y') left.push(en.key); }); });
         if (v === 0) left = Object.keys(o.pre).filter(function (k) { return !o.pre[k].parent; });
-        var right = s.outOrd[v], rows = Math.max(left.length, right.length), H = 26 + rows * 24, W = 150;
+        var right = s.outOrd[v], rows = Math.max(left.length, right.length), H = 26 + rows * 24, W = 140;
         var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'famsvg', role: 'img', 'aria-label': 'the noncrossing tree at vertex ' + v });
         var ly = function (i, N) { return H - 14 - (i + (rows - N) / 2) * 24; };
         left.forEach(function (k, i) { right.forEach(function (e, j) { var ck = k + ',' + e; if (!o.pre[ck]) return;
-          svg.appendChild(sv('line', { x1: 62, y1: ly(i, left.length), x2: 112, y2: ly(j, right.length), 'class': 'famline', stroke: cc.byRoute[minextRoute(o, ck)] })); }); });
+          svg.appendChild(sv('line', { x1: 62, y1: ly(i, left.length), x2: 112, y2: ly(j, right.length), 'class': 'famline', stroke: cc.byRoute[minextRoute(o, ck)], 'data-rids': routesThrough(o, ck) })); }); });
         left.forEach(function (k, i) { var P = o.pre[k];
-          svg.appendChild(sv('circle', { cx: 62, cy: ly(i, left.length), r: 3.5, 'class': 'famnode', fill: cc.byRoute[minextRoute(o, k)] }));
+          svg.appendChild(sv('circle', { cx: 62, cy: ly(i, left.length), r: 3.5, 'class': 'famnode', fill: cc.byRoute[minextRoute(o, k)], 'data-rids': routesThrough(o, k) }));
           svg.appendChild(sv('text', { x: 56, y: ly(i, left.length) + 4, 'text-anchor': 'end', 'class': 'famedge', text: P.items.map(function (it) { return lab(it, m); }).join('') })); });
         right.forEach(function (e, j) { svg.appendChild(sv('circle', { cx: 112, cy: ly(j, right.length), r: 3.5, 'class': 'famnode', fill: '#3d4650' }));
           svg.appendChild(sv('text', { x: 118, y: ly(j, right.length) + 4, 'class': 'famedge', text: e === 'y' ? 'y' : lab(e, m) })); });
@@ -1803,55 +1805,83 @@
     }
     function colorLetters(svg, Dm, o, cc) {
       // letters on the graph take the colour of the route they label
-      var lamColor = {}; Object.keys(o.pre).forEach(function (k) { var P = o.pre[k]; if (P.route >= 0) lamColor[letterText(P.lam)] = cc.byRoute[P.route]; });
-      svg.querySelectorAll('text').forEach(function (t) { var c = lamColor[t.textContent]; if (c && /letter/.test(t.getAttribute('class') || '')) t.style.fill = c; });
+      var lamColor = {}, lamRoute = {}; Object.keys(o.pre).forEach(function (k) { var P = o.pre[k]; if (P.route >= 0) { lamColor[letterText(P.lam)] = cc.byRoute[P.route]; lamRoute[letterText(P.lam)] = P.route; } });
+      svg.querySelectorAll('text').forEach(function (t) { var c = lamColor[t.textContent]; if (c && /letter/.test(t.getAttribute('class') || '')) { t.style.fill = c; t.setAttribute('data-rid', String(lamRoute[t.textContent])); } });
     }
     function familiesCard() {
-      var box = el('div', { 'class': 'famwrap' }), left = el('div', { 'class': 'ovcol famleft' }), grid = el('div', { 'class': 'famgrid' });
+      var box = el('div', { 'class': 'famwrap' }), left = el('div', { 'class': 'ovcol famleft' }), chain = el('div', { 'class': 'famchain' });
+      if (!ov.fam.view) ov.fam.view = 'pf';
       function redraw() {
-        var mode = ov.fam.mode, Dm = D[mode], r = Dm.r;
+        var mode = ov.fam.mode, Dm = D[mode], r = Dm.r, m = C.meta(Dm.s);
         if (ov.fam.sel[mode] == null) ov.fam.sel[mode] = Dm.order[0];
         var o = r.objs[ov.fam.sel[mode]], cc = cliqueColors(Dm, o), tw = mode === 'twisted';
-        left.textContent = ''; grid.textContent = '';
+        left.textContent = ''; chain.textContent = '';
+        // ---- choosing the simplex
         var tb = el('div', { 'class': 'row wrap' }, ['planar', 'twisted'].map(function (md) { var b = btn(md === 'planar' ? 'Planar framing' : 'Twisted framing', function () { ov.fam.mode = md; redraw(); }, md === mode); b.id = 'ov-fam-' + md; return b; }));
         var tets = r.objs.map(function (q) { return { id: q.id, color: Dm.color[q.id], verts: q.routeIds.map(function (rid) { return Dm.bits[rid]; }) }; });
-        var cube = el('div', { 'class': 'cubebox' }, [drawCube({ size: 230, pad: 40, tets: tets, sel: o.id, onSelect: function (id) { if (id != null) { ov.fam.sel[mode] = id; redraw(); } }, hot: Object.keys(cc.byKey), hotColor: cc.byKey, label: 'pick a simplex of the ' + mode + ' triangulation' })]);
+        var cube = el('div', { 'class': 'cubebox' }, [drawCube({ size: 200, pad: 30, tets: tets, sel: o.id, onSelect: function (id) { if (id != null) { ov.fam.sel[mode] = id; redraw(); } }, hot: Object.keys(cc.byKey), hotColor: cc.byKey, label: 'pick a simplex of the ' + mode + ' triangulation' })]);
         var picks = el('div', { 'class': 'row wrap famsel', role: 'group', 'aria-label': 'the six simplices' }, Dm.order.map(function (id, i) {
           return el('button', { type: 'button', 'class': 'ghost famchip' + (id === o.id ? ' on' : ''), 'data-id': String(id), style: 'box-shadow: inset 6px 0 0 ' + Dm.color[id], onclick: function () { ov.fam.sel[mode] = id; redraw(); } }, ['Simplex ' + (i + 1)]); }));
+        var legend = el('div', { 'class': 'famlegend' }, cc.ids.slice().reverse().map(function (rid) {
+          return el('span', { 'class': 'famkey', 'data-rid': String(rid), style: 'border-color:' + cc.byRoute[rid] + ';color:' + darken(cc.byRoute[rid], 0.8) }, [tripStr(Dm.bits[rid])]); }));
         left.appendChild(tb); left.appendChild(cube); left.appendChild(picks);
-        left.appendChild(el('p', { 'class': 'hint', text: 'Click a simplex in the cube or below. Every description on the right is of this one simplex; each route of its clique keeps its colour throughout.' }));
-        function card(title, fig, cap, wide) { return el('div', { 'class': 'famcard' + (wide ? ' wide' : '') }, [el('h4', { text: title }), el('div', { 'class': 'famfig' }, [fig]), el('p', { 'class': 'hint', text: cap })]); }
-        var stack = routeStack(cc.ids.slice().reverse().map(function (rid) { return { bits: Dm.bits[rid], color: cc.byRoute[rid] }; }), null, tw);
-        var gP = drawGraph(Dm.s, o, {}); gP.removeAttribute('height'); gP.setAttribute('width', '100%'); colorLetters(gP, Dm, o, cc);
-        var gI = drawGraph(Dm.s, o, { intflow: true }); gI.removeAttribute('height'); gI.setAttribute('width', '100%');
-        var tauRow = o.tau.map(String), zRow = o.zeta.map(letterText);
-        var fs = el('table', { 'class': 'famsum mono' }, [el('tr', {}, tauRow.map(function (t) { return el('td', { text: t }); })),
-          el('tr', {}, zRow.map(function (z, i) { var l = o.zeta[i], rid = null; Object.keys(o.pre).forEach(function (k) { var P = o.pre[k]; if (P.route >= 0 && P.lam === l) rid = P.route; }); return el('td', { text: z, style: rid != null ? 'color:' + cc.byRoute[rid] + ';font-weight:700' : null }); }))]);
-        grid.appendChild(card('Clique', stack, 'The 4 pairwise coherent routes, listed from the top route down.'));
-        grid.appendChild(card('Vine', famVine(Dm, o, cc), 'All prefixes of those routes, as a tree read left to right. A prefix that branches off above the lowest continuation is a split, labelled by its edge; every other prefix inherits its label.'));
-        grid.appendChild(card('Grove', famGrove(Dm, o, cc), 'The same tree cut at the vertices: at each vertex, a noncrossing bipartite tree joins the prefixes arriving there to the edges they leave on.', true));
-        grid.appendChild(card('Permutation flow', gP, 'Each edge records the labels of the routes through it, in order. This is the most compact of the four.', true));
-        grid.appendChild(card('Integer flow', gI, 'Forget the letters and keep ψ(e) = |π(e)| − 1 on each edge: a lattice point of a smaller flow polytope.', true));
-        grid.appendChild(card('Final summary', fs, 'The word π(y) on the outgoing edge, with the shuffle value of each letter above it (0 for x₁). With one inflow the shuffle is forced, so π(y) alone already determines the simplex.', true));
+        left.appendChild(el('p', { 'class': 'hint', text: 'Its four routes, top to bottom. Point at one to follow it through every object.' }));
+        left.appendChild(legend);
+        // ---- the four objects, each obtained from the one before
+        function stage(n, title, fig, text, extra) { return el('div', { 'class': 'famstage', id: 'ov-fam-st' + n }, [el('div', { 'class': 'famtext' }, [el('div', { 'class': 'famnum', text: String(n) }), el('h4', { text: title }), el('p', { text: text })].concat(extra || [])), el('div', { 'class': 'famfig' }, [fig])]); }
+        function step(text) { return el('div', { 'class': 'famstep' }, [el('span', { 'class': 'famarrow', text: '↓' }), el('span', { text: text })]); }
+        // 1 clique
+        var gap = 36, cs = sv('svg', { viewBox: '0 0 200 ' + (4 * gap + 6), width: 200, height: 4 * gap + 6, 'class': 'rstack', role: 'img', 'aria-label': 'the clique' });
+        cc.ids.slice().reverse().forEach(function (rid, i) { var y = 22 + i * gap; routeGlyph(cs, 12, y, Dm.bits[rid], false, true, 26, 12, tw);
+          var g0 = cs.lastChild; g0.setAttribute('data-rid', String(rid)); g0.querySelectorAll('.rg-on').forEach(function (pth) { pth.style.stroke = cc.byRoute[rid]; });
+          cs.appendChild(sv('text', { x: 106, y: y + 5, 'class': 'rslab', 'data-rid': String(rid), style: 'fill:' + cc.byRoute[rid], text: tripStr(Dm.bits[rid]) })); });
+        chain.appendChild(stage(1, 'Clique', cs, 'Four routes, no two of which cross. This is the simplex itself, but it is awkward to work with: deciding whether routes form a clique means comparing every pair, and nothing says how to build one.'));
+        chain.appendChild(step('Glue the routes together along their common beginnings.'));
+        chain.appendChild(stage(2, 'Vine', famVine(Dm, o, cc), 'The routes become one tree that branches where they part, and shared beginnings are stored once. A branch that leaves above the lowest continuation is a split, named by its edge; the lowest route keeps the name x₁. Each route now has a one-letter name.'));
+        chain.appendChild(step('Cut the tree at each vertex.'));
+        chain.appendChild(stage(3, 'Grove', famGrove(Dm, o, cc), 'At each vertex, a small bipartite tree joins the prefixes arriving there to the edges they leave on. Coherence becomes local: the routes are coherent exactly when none of these trees has crossing edges, so a grove can be built one vertex at a time.'));
+        chain.appendChild(step('Forget the prefixes and keep only the route names on each edge.'));
+        var isInt = ov.fam.view === 'if', fig4 = drawGraph(Dm.s, o, isInt ? { intflow: true } : {});
+        fig4.removeAttribute('height'); fig4.setAttribute('width', '100%'); fig4.classList.add('fampf');
+        if (!isInt) colorLetters(fig4, Dm, o, cc);
+        var tog = el('div', { 'class': 'seg famtog', role: 'group', 'aria-label': 'Permutation flow or integer flow' }, [['pf', 'Permutation flow'], ['if', 'Integer flow']].map(function (t) {
+          var b = btn(t[1], function () { ov.fam.view = t[0]; redraw(); }, ov.fam.view === t[0]); b.id = 'ov-fam-' + t[0]; return b; }));
+        chain.appendChild(stage(4, isInt ? 'Integer flow' : 'Permutation flow', fig4, isInt
+          ? 'Keep only how many names each edge carries, minus one: ψ(e) = |π(e)| − 1. Nothing is lost, since the permutation flow can be rebuilt from these numbers, so the simplices correspond to the lattice points of a smaller flow polytope.'
+          : 'Each edge carries a word: the names of the routes using it, in order. It is built from left to right by splitting the word arriving at each vertex among the outgoing edges, and adjacent simplices are related by moving a single letter (the raising and lowering operators).', [tog]));
+        if (ov.fam.hl != null) highlight(ov.fam.hl);
       }
+      // point at a route anywhere to follow it everywhere; on the permutation flow it is drawn along the graph
+      function highlight(rid) {
+        ov.fam.hl = rid;
+        box.querySelectorAll('[data-rid], [data-rids]').forEach(function (e) { var on = rid == null || e.getAttribute('data-rid') === String(rid) || (e.getAttribute('data-rids') || '').indexOf(' ' + rid + ' ') >= 0; e.style.opacity = on ? '' : '0.15'; });
+        var g = box.querySelector('svg.fampf'); if (!g) return;
+        var old = g.querySelector('.famlane'); if (old) old.remove();
+        if (rid == null) return;
+        var Dm = D[ov.fam.mode], o = Dm.r.objs[ov.fam.sel[ov.fam.mode]], cc = cliqueColors(Dm, o), key = bitStr(Dm.bits[rid]), cOf = {}; cOf[key] = cc.byRoute[rid];
+        var ovl = sv('g', { 'class': 'famlane' }), layers = g.querySelectorAll(':scope > g'); g.insertBefore(ovl, layers[1] || null); routeLanes(g, ovl, [key], cOf);
+      }
+      box.addEventListener('mouseover', function (ev) { var t = ev.target.closest && ev.target.closest('[data-rid]'); if (t && +t.getAttribute('data-rid') !== ov.fam.hl) highlight(+t.getAttribute('data-rid')); });
+      box.addEventListener('mouseleave', function () { highlight(null); });
       ovRedrawers.push(redraw); redraw();
-      box.appendChild(left); box.appendChild(grid);
+      box.appendChild(left); box.appendChild(chain);
       return box;
     }
-    root.appendChild(section('Each simplex has many combinatorial names.', null, [
-      el('h3', { 'class': 'ovsub', text: 'Families in bijection with the simplices' }),
-      el('p', { 'class': 'intro', text: 'Reading cliques off the geometry stops working beyond three dimensions. The paper describes the same simplices by several families of combinatorial objects, all in bijection: cliques, vines, groves and permutation flows, plus integer flows and final summaries. With a single inflow each object carries a unique shuffle, so here they are the unshuffled versions. Each family encodes the simplex more compactly than the one before, and each can be built and compared without the polytope.' }),
-      familiesCard()
+    root.appendChild(section('Better ways to record a simplex.', null, [
+      el('h3', { 'class': 'ovsub', text: 'From cliques to permutation flows' }),
+      el('p', { 'class': 'intro', text: 'Cliques are complicated to work with. The paper records the same simplex with other objects, all in bijection with the cliques, and each one fixes something: a vine stores shared beginnings once, a grove makes coherence a local check at each vertex, and a permutation flow is short enough to build by hand and to compare with its neighbours. Follow one simplex from its clique to its permutation flow.' }),
+      familiesCard(),
+      el('div', { 'class': 'stripelabels', 'aria-hidden': 'true' }, ["Deep Teal #24515c", "Spruce #2f5141", "Ink Blue #2b3f63", "Umber #5a4232", "Olive #545433", "Graphite #3a3f47"].map(function (t) { return el('span', { text: t }); })) // TEMPORARY colour comparison
     ], 'ov-families'));
 
-    // ---- card C: the general case
-    root.appendChild(section('The general case', null, [
-      el('h3', { 'class': 'ovsub', text: 'Beyond the cube' }),
-      el('p', { 'class': 'intro', text: 'For any framed graph and netflow vector, the same construction triangulates the flow polytope. The number of simplices is its normalized volume, given by the Lidskii formula, and orienting the flips turns the simplices into a poset. The paper shows these posets are lattices whose cover relations come from raising and lowering operators acting on permutation flows. The rest of this explorer lets you build any framed graph, pick a netflow, and walk the lattice.' }),
-      el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-next-ps', onclick: function () { go('example'); } }, ['Next: the paper’s example, PS₃ →']),
-        el('button', { type: 'button', 'class': 'ghost', id: 'btn-start', onclick: function () { go('graph'); } }, ['Skip to choosing a graph'])])
+    // ---- card C: what changes with several inflows (leads to the PS3 page)
+    root.appendChild(section('What if there are several inflows?', null, [
+      el('h3', { 'class': 'ovsub', text: 'Next: the paper’s example' }),
+      el('p', { 'class': 'intro', text: 'Here one unit of flow entered at vertex 0, so every route started at the same place. In the Pitman–Stanley graph PS₃, one unit enters at each of the vertices 0, 1 and 2. A lattice point is then a matching of three routes, and a simplex also records how the routes from different inflows interleave: a shuffle.' }),
+      el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-next-ps', onclick: function () { go('example'); } }, ['See three inflows: PS₃ →']),
+        el('button', { type: 'button', 'class': 'linkbtn', id: 'btn-start', onclick: function () { go('graph'); } }, ['or skip ahead and build your own graph'])])
     ], 'ov-general'));
-    root.appendChild(exampleBar('Example 1 of 2', 'oru₃: the cube', [['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-families', 'Families'], ['ov-general', 'General case']],
+    root.appendChild(exampleBar('Example 1 of 2', 'oru₃: the cube', [['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-families', 'Objects'], ['ov-general', 'More inflows']],
       [['Skip to choosing a graph', function () { go('graph'); }, 'ghost'], ['Next: PS₃ →', function () { go('example'); }, 'primary']]));
   }
   // a floating bar at the bottom of the two example pages: where you are, jumps to each card, and where to go next

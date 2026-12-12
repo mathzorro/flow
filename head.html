@@ -397,7 +397,7 @@ table.dict.adj { font-size: 12px; } table.dict.adj td, table.dict.adj th { white
 #overview.cf > section.card:nth-of-type(5n+3) { --field: #3b1c32; } /* Midnight Violet */
 #overview.cf > section.card:nth-of-type(5n+4) { --field: #bb342f; } /* Tomato Jam */
 #overview.cf > section.card:nth-of-type(5n+5) { --field: #222222; } /* Carbon Black */
-#overview.cf .card > h2 { font: 800 44px/1.05 var(--gro); letter-spacing: -0.01em; color: var(--on); text-wrap: balance; }
+#overview.cf .card > h2 { font: 800 clamp(28px, 3.1vw, 40px)/1.05 var(--gro); letter-spacing: -0.01em; color: var(--on); text-wrap: balance; }
 #overview.cf .card h3.ovsub { font: 700 24px/1.15 var(--gro); color: var(--on); margin-top: 20px; }
 #overview.cf .card > .intro, #overview.cf .card > p.intro, #overview.cf .ovcol > p.intro { color: var(--onsoft); font-size: 17px; line-height: 1.5; max-width: none; margin: 0; }
 #overview.cf .card > .row .sl, #overview.cf .card > .row .chk, #overview.cf .card > .row .optlab, #overview.cf .card > .row .hint { color: var(--on); font-weight: 600; }
@@ -435,7 +435,7 @@ table.dict.adj { font-size: 12px; } table.dict.adj td, table.dict.adj th { white
 #overview.cf .ovcol.tri .gobtn:hover { background: rgba(0,0,0,.14) !important; }
 svg.cube .cvert, svg.cube text { pointer-events: none; }
 /* families in bijection with the simplices (oru3 page) */
-.famwrap { display: grid; grid-template-columns: 290px 1fr; gap: 16px; align-items: start; }
+.famwrap { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
 .famleft { gap: 10px; position: sticky; top: 16px; align-self: start; }
 .famgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .famcard.wide { grid-column: 1 / -1; }
 .famcard.wide .famfig svg.graph { height: 230px; width: auto; max-width: 100%; }
@@ -445,7 +445,7 @@ svg.cube .cvert, svg.cube text { pointer-events: none; }
 .famcard .hint { color: var(--muted) !important; margin: 0; font-size: 13px; line-height: 1.4; }
 .famfig { display: flex; justify-content: center; align-items: center; min-height: 120px; overflow-x: auto; }
 .famfig svg.graph { max-width: 100%; height: auto; }
-.famgrove { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; }
+.famgrove { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px 10px; justify-content: center; }
 .famgv { display: flex; flex-direction: column; align-items: center; } .famgv .hint { font-size: 11px; }
 .famline { fill: none; stroke-width: 3; stroke-linecap: round; }
 .famedge { font-size: 10px; fill: var(--muted); }
@@ -453,6 +453,26 @@ svg.cube .cvert, svg.cube text { pointer-events: none; }
 .famsum { border-collapse: collapse; font-size: 16px; } .famsum td { padding: 2px 7px; text-align: center; } .famsum tr:first-child td { color: var(--muted); border-bottom: 1px solid var(--line); }
 .famsel { gap: 6px; } .famchip { padding-left: 14px !important; }
 @media (max-width: 900px) { .famwrap { grid-template-columns: 1fr; } }
+
+/* TEMPORARY colour comparison for the fifth field (was Carbon Black): candidate stripes, labelled at the top */
+#overview.cf > section#ov-families { background: linear-gradient(to right, #24515c 0.000% 16.667%, #2f5141 16.667% 33.333%, #2b3f63 33.333% 50.000%, #5a4232 50.000% 66.667%, #545433 66.667% 83.333%, #3a3f47 83.333% 100.000%); box-shadow: -300px 0 0 #24515c, -600px 0 0 #24515c, -900px 0 0 #24515c, -1200px 0 0 #24515c, -1500px 0 0 #24515c, -1800px 0 0 #24515c, -2100px 0 0 #24515c, -2400px 0 0 #24515c, -2700px 0 0 #24515c, -3000px 0 0 #24515c, 300px 0 0 #3a3f47, 600px 0 0 #3a3f47, 900px 0 0 #3a3f47, 1200px 0 0 #3a3f47, 1500px 0 0 #3a3f47, 1800px 0 0 #3a3f47, 2100px 0 0 #3a3f47, 2400px 0 0 #3a3f47, 2700px 0 0 #3a3f47, 3000px 0 0 #3a3f47; padding-top: 64px; }
+.stripelabels { position: absolute; top: 10px; left: 0; right: 0; display: grid; grid-template-columns: repeat(6, 1fr); pointer-events: none; }
+.stripelabels span { font: 600 12px var(--gro); color: rgba(255,255,255,.85); padding-left: 8px; }
+/* families: four stages, each obtained from the one before */
+.famchain { display: flex; flex-direction: column; gap: 0; }
+.famstage { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 18px; align-items: center; background: var(--surface); color: var(--ink); padding: 16px 18px; }
+.famtext h4 { margin: 2px 0 6px; font: 800 20px 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
+.famtext p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.famnum { display: inline-block; font: 800 13px 'Archivo', sans-serif; background: var(--ink); color: var(--surface); padding: 2px 8px; }
+.famstep { display: flex; align-items: center; gap: 10px; padding: 10px 18px; color: #fff; font: 600 15px 'Archivo', sans-serif; }
+.famarrow { font-size: 22px; line-height: 1; }
+.famfig svg.fampf { height: 230px; width: auto; max-width: 100%; }
+.famlegend { display: flex; flex-direction: column; gap: 6px; }
+.famkey { font: 600 14px var(--mono); background: var(--surface); border-left: 6px solid; padding: 4px 10px; cursor: default; }
+[data-rid], [data-rids] { transition: opacity .15s; }
+.famtog { margin-top: 4px; }
+.linkbtn { background: none; border: 0; padding: 6px 4px; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; opacity: .85; }
+@media (max-width: 900px) { .famstage { grid-template-columns: 1fr; } }
 /* on the oru3 page the header is a Carbon Black bar above the first (Slate Grey) field */
 body.cfpage header.top { background: #222222; border-bottom: 0; color: #fff; }
 body.cfpage header.top { padding-left: max(24px, calc((100% - 1180px) / 2 + 24px)); padding-right: max(24px, calc((100% - 1180px) / 2 + 24px)); font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
