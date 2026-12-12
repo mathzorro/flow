@@ -319,3 +319,14 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
   - **TEMPORARY:** the fifth field (`#ov-families`, formerly Carbon Black) shows six labelled vertical stripes of candidate colours so the user can choose: Deep Teal #24515c, Spruce #2f5141, Ink Blue #2b3f63, Umber #5a4232, Olive #545433, Graphite #3a3f47.
     - The CSS block is marked TEMPORARY in head.html, and the `.stripelabels` div is in app.js.
     - Once the user picks, replace it with the chosen colour for nth-of-type(5n+5) and remove the stripes.
+- **Order card** (`#ov-hasse`, "Adjacent simplices come with a direction.", subheading "Flips and the Hasse diagram").
+  - **Placement:** right after Adjacency, on the Graphite field (#3a3f47). Graphite replaces Carbon Black at nth-of-type(5n+5), at the user's pick.
+  - **Orientation rule** (paper §"ordering on minimally conflicting route matchings", single inflow): adjacent cliques exchange P (lower) for Q (higher). The two routes cross, and coming out of the crossing P leaves on the lower side.
+    - In code: `flipInfo(Dm, lo, hi)` uses `r.compareAt(P, Q)` conflict entries (`pre * suf < 0`).
+    - For every cover in both framings `suf = -1`, which was verified.
+  - **Controls:** a framing toggle (`#ov-hs-planar` / `#ov-hs-twisted`) and an object toggle (`#ov-hs-obj-clique|vine|grove|pf|if`).
+  - **Layout:** the diagram takes the full width. Edges are an svg with mid-edge arrowheads pointing up. Nodes are absolutely positioned `.hsnode` boxes from `layered()`, with a top band in the simplex colour and the label "Simplex k" (k = position in `Dm.order`, the same numbering as the Objects card).
+  - **Edge clicks:** clicking an edge (`.hshit`) highlights it and its two nodes. `#ov-hs-info` names the exchanged routes, where they cross, and which simplex is lower.
+  - **Test:** tests/e2e-shot25.js.
+  - **Example bar link:** "Order".
+- **Objects card colour stripes (TEMPORARY):** five new candidates, since the earlier six were rejected or used: Mulberry #6a2c48, Clay #8b5a42, Moss #55623a, Steel Navy #2f3e57, Ochre #8a6a2b.

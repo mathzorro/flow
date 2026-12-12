@@ -1754,6 +1754,82 @@
       el('div', { 'class': 'ovrow two' }, [adjacencyColumn('planar'), adjacencyColumn('twisted')])
     ], 'ov-adjacent'));
 
+    // ---- card: flips are oriented, which turns the dual graph into a poset; its Hasse diagram, with a choice of object in each node
+    if (!ov.hs) ov.hs = { mode: 'planar', obj: 'clique', edge: null };
+    // the vertices where the exchanged routes cross, and so which way the flip goes (the route that leaves the crossing lower is in the lower simplex)
+    function flipInfo(Dm, loId, hiId) {
+      var r = Dm.r, lo = r.objs[loId], hi = r.objs[hiId];
+      var P = lo.routeIds.filter(function (x) { return hi.routeIds.indexOf(x) < 0; })[0], Q = hi.routeIds.filter(function (x) { return lo.routeIds.indexOf(x) < 0; })[0];
+      var ws = r.compareAt(P, Q).filter(function (e) { return e.pre * e.suf < 0; }).map(function (e) { return e.w; });
+      return { P: P, Q: Q, ws: ws };
+    }
+    function hasseNodeContent(Dm, o, kind, tw) {
+      var cc = cliqueColors(Dm, o);
+      if (kind === 'clique') {
+        var gap = 22, s2 = sv('svg', { viewBox: '0 0 150 ' + (4 * gap + 4), width: 150, height: 4 * gap + 4, role: 'img', 'aria-label': 'clique' });
+        cc.ids.slice().reverse().forEach(function (rid, i) { routeGlyph(s2, 8, 14 + i * gap, Dm.bits[rid], false, true, 17, 7, tw); s2.lastChild.querySelectorAll('.rg-on').forEach(function (pth) { pth.style.stroke = cc.byRoute[rid]; });
+          s2.appendChild(sv('text', { x: 64, y: 18 + i * gap, 'class': 'hsr', style: 'fill:' + cc.byRoute[rid], text: tripStr(Dm.bits[rid]) })); });
+        return s2;
+      }
+      if (kind === 'vine') { var v = famVine(Dm, o, cc); v.setAttribute('width', 200); v.setAttribute('height', 115); return v; }
+      if (kind === 'grove') { var g = famGrove(Dm, o, cc); g.classList.add('mini'); return g; }
+      var pf = sv('svg', { viewBox: '0 0 230 56', width: 230, height: 56, role: 'img', 'aria-label': kind === 'if' ? 'integer flow' : 'permutation flow' });
+      var obj = o;
+      if (kind === 'if') { var wd = {}; Object.keys(o.words).forEach(function (e) { wd[e] = [String(Math.max(0, o.words[e].length - 1))]; }); obj = { words: wd, zeta: [] }; }
+      miniPF(pf, 12, 28, obj, tw, null, null, kind === 'if');
+      if (kind === 'pf') colorLetters(pf, Dm, o, cc);
+      return pf;
+    }
+    function hasseCard() {
+      var box = el('div', { 'class': 'hswrap' }), ctl = el('div', { 'class': 'row wrap hsctl' }), stage = el('div', { 'class': 'hsstage' }), info = el('div', { 'class': 'ovinfo hsinfo', id: 'ov-hs-info' });
+      function redraw() {
+        var mode = ov.hs.mode, Dm = D[mode], r = Dm.r, tw = mode === 'twisted', kind = ov.hs.obj;
+        ctl.textContent = ''; stage.textContent = ''; info.textContent = '';
+        ctl.appendChild(el('div', { 'class': 'seg' }, ['planar', 'twisted'].map(function (md) { var b = btn(md === 'planar' ? 'Planar framing' : 'Twisted framing', function () { ov.hs.mode = md; ov.hs.edge = null; redraw(); }, md === mode); b.id = 'ov-hs-' + md; return b; })));
+        ctl.appendChild(el('span', { 'class': 'hsl', text: 'Show in each node:' }));
+        ctl.appendChild(el('div', { 'class': 'seg' }, [['clique', 'Clique'], ['vine', 'Vine'], ['grove', 'Grove'], ['pf', 'Permutation flow'], ['if', 'Integer flow']].map(function (t) {
+          var b = btn(t[1], function () { ov.hs.obj = t[0]; redraw(); }, kind === t[0]); b.id = 'ov-hs-obj-' + t[0]; return b; })));
+        var nodeH = { clique: 96, vine: 120, grove: 92, pf: 60, if: 60 }[kind], W = Math.max(600, stage.clientWidth || 1100);
+        var Ly = layered(r.objs, W, { clique: 230, vine: 260, grove: 340, pf: 280, if: 240 }[kind], nodeH + 70), pos = Ly.pos, H = Ly.H + nodeH + 40;
+        Object.keys(pos).forEach(function (id) { pos[id] = [pos[id][0], pos[id][1] + nodeH / 2 + 20]; });
+        stage.style.height = H + 'px';
+        var es = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'hsedges', role: 'img', 'aria-label': 'Hasse diagram of the ' + mode + ' triangulation' });
+        var defs = sv('defs'); var mk = sv('marker', { id: 'hsarrow', viewBox: '0 0 10 10', refX: '5', refY: '5', markerWidth: '13', markerHeight: '13', markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' });
+        mk.appendChild(sv('path', { d: 'M0 0 L10 5 L0 10 z', fill: '#fff' })); defs.appendChild(mk); es.appendChild(defs);
+        var sel = ov.hs.edge;
+        r.objs.forEach(function (o) { o.up.forEach(function (c) {
+          var a = pos[o.id], b2 = pos[c.hi], on = sel && sel[0] === o.id && sel[1] === c.hi, mx = (a[0] + b2[0]) / 2, my = (a[1] + b2[1]) / 2;
+          es.appendChild(sv('line', { x1: a[0], y1: a[1], x2: b2[0], y2: b2[1], 'class': 'hsedge' + (on ? ' on' : '') }));
+          es.appendChild(sv('line', { x1: a[0], y1: a[1], x2: mx, y2: my, 'class': 'hsedge arrow' + (on ? ' on' : ''), 'marker-end': 'url(#hsarrow)' }));
+          var hit = sv('line', { x1: a[0], y1: a[1], x2: b2[0], y2: b2[1], 'class': 'hshit', tabindex: '0', role: 'button', 'aria-label': 'the flip from one simplex up to another' });
+          hit.addEventListener('click', function () { ov.hs.edge = on ? null : [o.id, c.hi]; redraw(); });
+          es.appendChild(hit);
+        }); });
+        stage.appendChild(es);
+        var ff = sel ? flipInfo(Dm, sel[0], sel[1]) : null;
+        r.objs.forEach(function (o) {
+          var p = pos[o.id], k = Dm.order.indexOf(o.id) + 1, hot = sel && (sel[0] === o.id || sel[1] === o.id);
+          var nd = el('div', { 'class': 'hsnode' + (hot ? ' on' : ''), 'data-id': String(o.id), style: 'left:' + p[0] + 'px;top:' + p[1] + 'px;--sc:' + Dm.color[o.id] }, [
+            el('span', { 'class': 'hstag', text: 'Simplex ' + k }), hasseNodeContent(Dm, o, kind, tw)]);
+          stage.appendChild(nd);
+        });
+        if (ff) {
+          var lo = Dm.order.indexOf(sel[0]) + 1, hi = Dm.order.indexOf(sel[1]) + 1, wtxt = ff.ws.length > 1 ? 'along the stretch from vertex ' + ff.ws[0] + ' to vertex ' + ff.ws[ff.ws.length - 1] : 'at vertex ' + ff.ws[0];
+          info.appendChild(el('span', {}, ['Simplex ' + lo + ' → Simplex ' + hi + ': the route ', el('b', { 'class': 'mono', text: tripStr(Dm.bits[ff.P]) }), ' is exchanged for ', el('b', { 'class': 'mono', text: tripStr(Dm.bits[ff.Q]) }),
+            '. They cross ' + wtxt + '. Coming out of the crossing, ' + tripStr(Dm.bits[ff.P]) + ' leaves on the lower side, so Simplex ' + lo + ' is below Simplex ' + hi + '.']));
+        } else info.appendChild(el('span', { 'class': 'hint', text: 'Click an edge to see which two routes are exchanged and why the arrow points the way it does.' }));
+      }
+      ovRedrawers.push(redraw);
+      box.appendChild(ctl); box.appendChild(stage); box.appendChild(info);
+      setTimeout(redraw, 0); redraw();
+      return box;
+    }
+    root.appendChild(section('Adjacent simplices come with a direction.', null, [
+      el('h3', { 'class': 'ovsub', text: 'Flips and the Hasse diagram' }),
+      el('p', { 'class': 'intro', text: 'Two adjacent simplices exchange one route for another, and those two routes cross. Coming out of the crossing, one of them leaves on the lower side: call its simplex the lower one. Orienting every edge of the dual graph this way, from lower to higher, gives a partial order on the simplices. Its Hasse diagram draws the lower simplices below, with an arrow up each edge. In the planar framing it is the weak order on permutations of three letters; the twisted framing gives a different lattice.' }),
+      hasseCard()
+    ], 'ov-hasse'));
+
     // ---- card: the families of objects in bijection with the simplices (unshuffled, since a = e0 - e3 has one inflow)
     if (!ov.fam) ov.fam = { mode: 'planar', sel: {} };
     // colours of a clique's routes, lowest route (in the order at x) first: red, yellow, green, blue
@@ -1871,7 +1947,7 @@
       el('h3', { 'class': 'ovsub', text: 'From cliques to permutation flows' }),
       el('p', { 'class': 'intro', text: 'Cliques are complicated to work with. The paper records the same simplex with other objects, all in bijection with the cliques, and each one fixes something: a vine stores shared beginnings once, a grove makes coherence a local check at each vertex, and a permutation flow is short enough to build by hand and to compare with its neighbours. Follow one simplex from its clique to its permutation flow.' }),
       familiesCard(),
-      el('div', { 'class': 'stripelabels', 'aria-hidden': 'true' }, ["Deep Teal #24515c", "Spruce #2f5141", "Ink Blue #2b3f63", "Umber #5a4232", "Olive #545433", "Graphite #3a3f47"].map(function (t) { return el('span', { text: t }); })) // TEMPORARY colour comparison
+      el('div', { 'class': 'stripelabels', 'aria-hidden': 'true' }, ["Mulberry #6a2c48", "Clay #8b5a42", "Moss #55623a", "Steel Navy #2f3e57", "Ochre #8a6a2b"].map(function (t) { return el('span', { text: t }); })) // TEMPORARY colour comparison
     ], 'ov-families'));
 
     // ---- card C: what changes with several inflows (leads to the PS3 page)
@@ -1881,7 +1957,7 @@
       el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-next-ps', onclick: function () { go('example'); } }, ['See three inflows: PS₃ →']),
         el('button', { type: 'button', 'class': 'linkbtn', id: 'btn-start', onclick: function () { go('graph'); } }, ['or skip ahead and build your own graph'])])
     ], 'ov-general'));
-    root.appendChild(exampleBar('Example 1 of 2', 'oru₃: the cube', [['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-families', 'Objects'], ['ov-general', 'More inflows']],
+    root.appendChild(exampleBar('Example 1 of 2', 'oru₃: the cube', [['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-hasse', 'Order'], ['ov-families', 'Objects'], ['ov-general', 'More inflows']],
       [['Skip to choosing a graph', function () { go('graph'); }, 'ghost'], ['Next: PS₃ →', function () { go('example'); }, 'primary']]));
   }
   // a floating bar at the bottom of the two example pages: where you are, jumps to each card, and where to go next
