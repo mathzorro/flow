@@ -1,0 +1,26 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto('file://' + require('path').resolve(__dirname, '../index.html')); await p.waitForTimeout(300);
+  await p.screenshot({ path: '/tmp/n0.png', clip: { x: 0, y: 0, width: 1400, height: 90 } });
+  await p.click('#btn-next-ps'); await p.waitForTimeout(300);
+  await p.click('.rchip[data-k="021"]');
+  await p.screenshot({ path: '/tmp/ps1.png', fullPage: true });
+  let n = await p.$$('#overview svg.minih .hn'); await n[1].click(); await n[7].click();
+  await p.screenshot({ path: '/tmp/ps2.png', fullPage: true });
+  await p.click('text=Simplices: permutation flow shuffles'); await p.waitForTimeout(200);
+  n = await p.$$('#overview svg.minih .hn'); await n[5].click(); await n[20].click();
+  await p.screenshot({ path: '/tmp/ps3.png', fullPage: true });
+  await p.click('#ps-go-length'); await p.waitForTimeout(400);
+  console.log(await p.evaluate(() => [window.__pf.state.stage, window.__pf.state.result.objs.length, window.__pf.state.setup.type]));
+  await p.click('#tab-graph'); await p.click('#setup >> text=Pitman–Stanley'); await p.waitForTimeout(200);
+  await p.screenshot({ path: '/tmp/ps4.png', fullPage: true });
+  await p.click('#btn-confirm-graph'); await p.click('#setup >> text=Length'); await p.waitForTimeout(200);
+  await p.screenshot({ path: '/tmp/ps5.png' });
+  await p.click('#btn-compute'); await p.waitForTimeout(400);
+  await p.screenshot({ path: '/tmp/ps6.png' });
+  console.log(errs);
+  await b.close();
+})();
