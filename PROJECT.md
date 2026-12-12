@@ -330,3 +330,4 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
   - **Test:** tests/e2e-shot25.js.
   - **Example bar link:** "Order".
 - **Objects card colour stripes (TEMPORARY):** five new candidates, since the earlier six were rejected or used: Mulberry #6a2c48, Clay #8b5a42, Moss #55623a, Steel Navy #2f3e57, Ochre #8a6a2b.
+- **Field colours settled (Dec 12):** in order the fields are Slate Grey, Sand Dune, Midnight Violet, Tomato Jam, Graphite (#3a3f47, the Order card), then Ochre #8a6a2b (`#ov-families`) and Moss #55623a (`#ov-general`). Ochre and Moss are set by id in head.html. The temporary colour stripes were removed.

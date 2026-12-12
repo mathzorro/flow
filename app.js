@@ -1946,8 +1946,7 @@
     root.appendChild(section('Better ways to record a simplex.', null, [
       el('h3', { 'class': 'ovsub', text: 'From cliques to permutation flows' }),
       el('p', { 'class': 'intro', text: 'Cliques are complicated to work with. The paper records the same simplex with other objects, all in bijection with the cliques, and each one fixes something: a vine stores shared beginnings once, a grove makes coherence a local check at each vertex, and a permutation flow is short enough to build by hand and to compare with its neighbours. Follow one simplex from its clique to its permutation flow.' }),
-      familiesCard(),
-      el('div', { 'class': 'stripelabels', 'aria-hidden': 'true' }, ["Mulberry #6a2c48", "Clay #8b5a42", "Moss #55623a", "Steel Navy #2f3e57", "Ochre #8a6a2b"].map(function (t) { return el('span', { text: t }); })) // TEMPORARY colour comparison
+      familiesCard()
     ], 'ov-families'));
 
     // ---- card C: what changes with several inflows (leads to the PS3 page)
