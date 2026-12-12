@@ -292,3 +292,14 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
     - grove edges = vine nodes − 1;
     - no grove has crossing edges;
     - the final summaries are distinct within each framing.
+- **Web-pass fixes (Dec 12):**
+  - **Twisting graph:** it has a fixed viewBox, `0 60 W 206`. Before this, drawGraph cropped to the drawing, so twisting rescaled the graph. The triangulation columns use the same frame, so planar and twisted are drawn at the same scale.
+  - **Rotating cubes:** rotation in both `drawCube` and the PS cube starts only once the pointer has moved more than 4px. Before this, any jitter redrew the cube between mousedown and mouseup, replacing the polygon under the pointer and losing the click; that was the "can't select a twisted simplex" bug.
+  - **Cube clicks:** cube vertex dots and labels have `pointer-events: none` (`svg.cube .cvert, svg.cube text`).
+  - **Triangulation cube size:** 220, pad 14, scale 0.46, for less white space. The graphs are 130px tall.
+  - **"Explore this … example →" buttons** (`.gobtn`): shaded, as wide as their text.
+  - **Adjacency stacks:** the route that differs sits on a white band outlined in the simplex colour and is drawn in the full simplex colour, rather than a darkened one.
+  - **Test:** tests/e2e-shot24.js covers the fixed frame and clicking with jitter.
+- **Repository:** github.com/mathzorro/flow (public, main branch). GitHub Pages serves index.html at https://mathzorro.github.io/flow/.
+  - The source of truth stays in this folder. To publish, copy the files into a clone of the repo, commit and push.
+  - The Pages API is not reachable from Claude sessions; the user turned Pages on by hand.

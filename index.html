@@ -430,6 +430,10 @@ table.dict.adj { font-size: 12px; } table.dict.adj td, table.dict.adj th { white
 #overview.cf .exbar .ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
 #overview.cf .exbar .primary { background: #d7ceb2; color: #222222; }
 @media (max-width: 700px) { #overview.cf .card > h2 { font-size: 32px; } }
+.gobtn { align-self: flex-start; }
+#overview.cf .ovcol.tri .gobtn { align-self: flex-start; background: rgba(0,0,0,.07) !important; border: 1px solid rgba(0,0,0,.18) !important; padding: 7px 14px; font-weight: 600; }
+#overview.cf .ovcol.tri .gobtn:hover { background: rgba(0,0,0,.14) !important; }
+svg.cube .cvert, svg.cube text { pointer-events: none; }
 /* families in bijection with the simplices (oru3 page) */
 .famwrap { display: grid; grid-template-columns: 290px 1fr; gap: 16px; align-items: start; }
 .famleft { gap: 10px; position: sticky; top: 16px; align-self: start; }
@@ -2290,7 +2294,8 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
     svg.addEventListener('pointerdown', function (ev) {
       var x0 = ev.clientX, y0 = ev.clientY, yaw0 = ov.yaw, p0 = ov.pitch; state.ovMoved = false;
       function mvF(e2) {
-        var dx = e2.clientX - x0, dy = e2.clientY - y0; if (Math.abs(dx) + Math.abs(dy) > 3) state.ovMoved = true;
+        var dx = e2.clientX - x0, dy = e2.clientY - y0; if (Math.abs(dx) + Math.abs(dy) > 4) state.ovMoved = true;
+        if (!state.ovMoved) return; // below the drag threshold: keep the drawing, so the click lands on the simplex
         ov.yaw = yaw0 + dx * 0.012; ov.pitch = Math.max(-1.3, Math.min(1.3, p0 + dy * 0.012)); ovRedraw();
       }
       function upF() { window.removeEventListener('pointermove', mvF); window.removeEventListener('pointerup', upF); setTimeout(function () { state.ovMoved = false; }, 0); }
@@ -2549,6 +2554,7 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
       // edges can be grabbed and dragged across the vertex, as on the framing page; that reverses the order there
       var g = drawGraph(F.s, null, { editable: true, onGrab: function (item, v, side, ev) { dragTwist(item, v, side, ev); } });
       g.removeAttribute('height'); g.setAttribute('width', '100%'); g.style.height = '170px';
+      g.setAttribute('viewBox', '0 60 ' + g.viewBox.baseVal.width + ' 206'); // fixed frame: twisting must not rescale the drawing
       var ovl = sv('g', { 'class': 'pairov' });
       var layers = g.querySelectorAll(':scope > g'); g.insertBefore(ovl, layers[1] || null);
       var vc = g.querySelectorAll('circle.vertex');
@@ -2631,10 +2637,10 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
         // the selected simplex is shown as its clique: its 4 routes drawn side by side on the graph, coloured as in the clique builder
         var cc0 = o ? cliqueColors(Dm, o) : null, cOf = cc0 ? cc0.byKey : {}; // lowest route (order at x) red, then yellow, green, blue
         var keys = cc0 ? cc0.ids.map(function (rid) { return bitStr(Dm.bits[rid]); }) : [];
-        var g = drawGraph(s, null, {}); g.removeAttribute('height'); g.setAttribute('width', '100%'); g.style.height = '150px'; graphBox.appendChild(g);
+        var g = drawGraph(s, null, {}); g.removeAttribute('height'); g.setAttribute('width', '100%'); g.style.height = '130px'; g.setAttribute('viewBox', '0 60 ' + g.viewBox.baseVal.width + ' 206'); graphBox.appendChild(g);
         if (o) { var ovl = sv('g', { 'class': 'pairov' }), layers = g.querySelectorAll(':scope > g'); g.insertBefore(ovl, layers[1] || null); routeLanes(g, ovl, keys, cOf); }
         cubeBox.textContent = '';
-        cubeBox.appendChild(drawCube({ size: 260, pad: 55, tets: tets, sel: sel, onSelect: pick, dual: ov.dual ? dualEdges : null, hot: keys, hotColor: o ? cOf : null,
+        cubeBox.appendChild(drawCube({ size: 220, pad: 14, scale: 0.46, tets: tets, sel: sel, onSelect: pick, dual: ov.dual ? dualEdges : null, hot: keys, hotColor: o ? cOf : null,
           label: mode + ' triangulation of the cube into 6 simplices' }));
         info.textContent = '';
         if (o) info.appendChild(el('div', {}, [el('span', { 'class': 'swatch', style: 'background:' + Dm.color[o.id] }), 'The clique ',
@@ -2648,7 +2654,7 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
       col.appendChild(el('p', { 'class': 'hint', text: mode === 'planar'
         ? 'All six simplices contain the long diagonal from (0, 0, 0) to (1, 1, 1): this is the staircase triangulation.'
         : 'Here no edge is shared by all six. Two simplices cut off the corners (0, 0, 0) and (1, 1, 1), and the four in between share the diagonal from (0, 1, 0) to (1, 0, 1).' }));
-      col.appendChild(el('button', { type: 'button', 'class': 'ghost', id: 'ov-go-' + mode, onclick: function () { openOru3(mode); } }, ['Explore this ' + (mode === 'planar' ? 'planar' : 'twisted') + ' example →']));
+      col.appendChild(el('button', { type: 'button', 'class': 'ghost gobtn', id: 'ov-go-' + mode, onclick: function () { openOru3(mode); } }, ['Explore this ' + (mode === 'planar' ? 'planar' : 'twisted') + ' example →']));
       return col;
     }
     // ---- card: flips and the poset of simplices
@@ -2688,7 +2694,7 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
       col.appendChild(el('p', { 'class': 'hint', text: mode === 'planar'
         ? 'Directed as in the paper, the flips of the staircase triangulation form the weak order on S₃: a hexagon of height 3.'
         : 'The flips of the twisted triangulation form a different lattice, of height 4.' }));
-      col.appendChild(el('button', { type: 'button', 'class': 'ghost', id: 'ov-go-' + mode, onclick: function () { openOru3(mode); } }, ['Explore this ' + (mode === 'planar' ? 'planar' : 'twisted') + ' example →']));
+      col.appendChild(el('button', { type: 'button', 'class': 'ghost gobtn', id: 'ov-go-' + mode, onclick: function () { openOru3(mode); } }, ['Explore this ' + (mode === 'planar' ? 'planar' : 'twisted') + ' example →']));
       return col;
     }
     root.appendChild(section('Compatible routes define faces of the flow polytope.', null, [].concat(simplexPart, framingPart), 'ov-coherence'));
@@ -2764,10 +2770,11 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
           svg.appendChild(sv('rect', { x: 1, y: 1, width: 148, height: hgt - 2, rx: 7, fill: Dm.color[o.id], 'fill-opacity': 0.3, stroke: Dm.color[o.id] }));
           list.forEach(function (k, i) {
             var y = 17 + i * gap, own = shared.indexOf(k) < 0;
+            if (own) svg.appendChild(sv('rect', { x: 4, y: y - 11, width: 142, height: 22, rx: 5, fill: '#fff', stroke: Dm.color[o.id], 'stroke-width': 2 })); // the route that differs, lifted out of the tint
             routeGlyph(svg, 10, y, bitsOf(k), false, own, 18, 8, tw);
-            var dark = darken(Dm.color[o.id], 0.55);
-            svg.lastChild.querySelectorAll('.rg-on').forEach(function (pth) { pth.style.stroke = own ? dark : '#3d4650'; });
-            svg.appendChild(sv('text', { x: 70, y: y + 4, 'class': 'rslab' + (own ? ' own' : ''), style: own ? 'fill:' + dark : null, text: tripStr(bitsOf(k)) }));
+            var txt = darken(Dm.color[o.id], 0.8);
+            svg.lastChild.querySelectorAll('.rg-on').forEach(function (pth) { pth.style.stroke = own ? Dm.color[o.id] : '#3d4650'; if (own) pth.style.strokeWidth = '3.4'; });
+            svg.appendChild(sv('text', { x: 70, y: y + 4, 'class': 'rslab' + (own ? ' own' : ''), style: own ? 'fill:' + txt : null, text: tripStr(bitsOf(k)) }));
           });
           stacks.appendChild(svg);
         });
@@ -3017,7 +3024,7 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
     svg.appendChild(gB); svg.appendChild(gF); svg.appendChild(gMid); svg.appendChild(gFront); svg.appendChild(gV);
     svg.addEventListener('pointerdown', function (ev) {
       var x0 = ev.clientX, y0 = ev.clientY, yaw0 = P.yaw, p0 = P.pitch; state.ovMoved = false;
-      function mvF(e2) { var dx = e2.clientX - x0, dy = e2.clientY - y0; if (Math.abs(dx) + Math.abs(dy) > 3) state.ovMoved = true; P.yaw = yaw0 + dx * 0.012; P.pitch = Math.max(-1.3, Math.min(1.3, p0 + dy * 0.012)); psRedraw(); }
+      function mvF(e2) { var dx = e2.clientX - x0, dy = e2.clientY - y0; if (Math.abs(dx) + Math.abs(dy) > 4) state.ovMoved = true; if (!state.ovMoved) return; P.yaw = yaw0 + dx * 0.012; P.pitch = Math.max(-1.3, Math.min(1.3, p0 + dy * 0.012)); psRedraw(); }
       function upF() { window.removeEventListener('pointermove', mvF); window.removeEventListener('pointerup', upF); setTimeout(function () { state.ovMoved = false; }, 0); }
       window.addEventListener('pointermove', mvF); window.addEventListener('pointerup', upF);
     });
