@@ -1415,7 +1415,8 @@
     }
     ovRedrawers.push(redrawEx); redrawEx();
     var simplexPart = [
-      el('p', { 'class': 'intro', text: 'A simplex in three dimensions is a tetrahedron: the convex hull of n + 1 = 4 points that do not lie in a common plane. When those points are vertices of the cube, each one is a route, so a simplex is a collection of 4 routes. A collection is coherent when no two of its routes cross, and has a conflict when two of them do. Here is one of each, with its simplex.' }),
+      el('p', { 'class': 'intro', text: 'A full-dimensional simplex is the convex hull of n+1=4 vertices. Since every vertex corresponds to a route, so a simplex corresponds to a collection of 4 routes.' }),
+      el('p', { 'class': 'intro' }, ['A collection is ', el('em', { text: 'coherent' }), ' when no two of its routes cross, and has a ', el('em', { text: 'route conflict' }), ' when two of them do.']),
       el('div', { 'class': 'ovrow two' }, [
         el('div', { 'class': 'ovcol tri fr-coh', id: 'ov-ex-coh' }, [el('h3', { text: 'Coherent: no two routes cross' }),
           el('div', { 'class': 'exrow' }, [routeStack(exCoh.map(function (b) { return { bits: bitsOf(b) }; })), exCubeA])]),
@@ -1654,7 +1655,7 @@
       col.appendChild(el('button', { type: 'button', 'class': 'ghost gobtn', id: 'ov-go-' + mode, onclick: function () { openOru3(mode); } }, ['Explore this ' + (mode === 'planar' ? 'planar' : 'twisted') + ' example →']));
       return col;
     }
-    root.appendChild(section('Compatible routes define faces of the flow polytope.', null, simplexPart, 'ov-coherence'));
+    root.appendChild(section('Coherent routes define faces of the flow polytope.', null, simplexPart, 'ov-coherence'));
     root.appendChild(section('A framing decides when two routes cross.', null, framingPart, 'ov-framing'));
     root.appendChild(section('What is the interior structure of a flow polytope?', null, [
       el('p', { 'class': 'intro', text: 'Fix a framing. A maximal collection of pairwise coherent routes always has n + 1 = 4 routes, so it is a simplex, and these simplices tile the flow polytope with no overlaps: a unimodular triangulation, as in the work of Danilov, Karzanov and Koshevoy. Different framings give different triangulations of the same cube.' }),

@@ -389,3 +389,4 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
     - Adjacency: the dual-graph cube (230, scale 0.46) has the note to its right. Below them, the pair cube and the two route stacks sit side by side.
     - Order: the framing toggle moved above the side panel (`.hsright`, which is sticky). The rank gap is nodeH + 46.
   - At 1280×800, Flows, Interior and Adjacency still scroll by about 30 to 100px.
+- **Simplices pane text (Dec 13):** the title is now "Coherent routes define faces of the flow polytope." The intro uses the user's wording in two paragraphs, with *coherent* and *route conflict* in italics.
