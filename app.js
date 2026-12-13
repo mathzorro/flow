@@ -2172,7 +2172,20 @@
     (o.faces || []).forEach(function (Fc) { gF.appendChild(sv('polygon', { points: Fc.verts.map(function (q) { var P = proj(q); return P.x.toFixed(1) + ',' + P.y.toFixed(1); }).join(' '), 'class': 'cface', fill: Fc.color, stroke: Fc.color })); });
     (o.segs || []).forEach(function (S2) { var P = proj(S2.a), Q = proj(S2.b); gFront.appendChild(sv('line', { x1: P.x, y1: P.y, x2: Q.x, y2: Q.y, 'class': 'cseg ' + (S2.cls || ''), style: S2.color ? 'stroke:' + S2.color : null })); });
     (o.marks || []).forEach(function (M) { var P = proj(M.p); gV.appendChild(sv('circle', { cx: P.x, cy: P.y, r: 4.5, 'class': 'cmark ' + (M.cls || '') })); });
-    if (o.point) { var Pp = proj(o.point); gMid.appendChild(sv('circle', { cx: Pp.x, cy: Pp.y, r: 6.5, 'class': 'cpoint' })); }
+    if (o.point) {
+      var Pp = proj(o.point);
+      if (o.shadow) { // the point's projection to the floor t3 = 0, joined by a hairline, so the motion reads as 3D
+        var Sh = proj([o.point[0], o.point[1], 0]);
+        gMid.appendChild(sv('ellipse', { cx: Sh.x, cy: Sh.y, rx: 5.5, ry: Math.max(1.6, 5.5 * Math.abs(sp)), 'class': 'cshadow ps' }));
+        gMid.appendChild(sv('line', { x1: Sh.x, y1: Sh.y, x2: Pp.x, y2: Pp.y, 'class': 'chair ps' }));
+      }
+      if (o.sphere) {
+        var gid = 'psph' + (++sphereSeq), defs = sv('defs'), rg = sv('radialGradient', { id: gid, cx: '0.36', cy: '0.32', r: '0.7' });
+        [['0', '#efe2f7'], ['0.45', '#8e5bb8'], ['1', '#3f1f5c']].forEach(function (S2) { rg.appendChild(sv('stop', { offset: S2[0], 'stop-color': S2[1] })); });
+        defs.appendChild(rg); svg.insertBefore(defs, svg.firstChild);
+        gMid.appendChild(sv('circle', { cx: Pp.x, cy: Pp.y, r: 7.5, 'class': 'cpoint sphere ps', style: 'fill:url(#' + gid + ')' }));
+      } else gMid.appendChild(sv('circle', { cx: Pp.x, cy: Pp.y, r: 6.5, 'class': 'cpoint' }));
+    }
     if (o.dual && tets.length) {
       var gD = sv('g', { 'class': 'dual' }), dpos = {}, colorOf;
       if (o.view === 'cells') {
@@ -2445,12 +2458,12 @@
     function isInt() { return P.f.every(function (z) { return Math.abs(z - Math.round(z)) < 1e-9; }); }
     function redrawA() {
       var exact = isInt(), k = exact ? P.f.map(Math.round).join('') : null;
-      polyA.textContent = ''; polyA.appendChild(drawPoly({ size: 360, point: P.f, points: lattice, hot: k ? [k] : [], label: 'The Pitman–Stanley polytope F(1,1,1,−3)' }));
+      polyA.textContent = ''; polyA.appendChild(drawPoly({ size: 340, pad: 20, scale: 0.26, point: P.f, shadow: true, sphere: true, points: lattice, hot: k ? [k] : [], label: 'The Pitman–Stanley polytope F(1,1,1,−3)' }));
       // an integer flow is a route matching: draw its three routes; otherwise the mixed streams
       if (exact) psRouteLanes(gA, rP, psRoutesOf(D.planar, k).map(function (rid) { return { rid: rid, color: PS_X[rP.routes[rid].x] }; }));
       else psFlowOverlay(gA, P.f, exact, D.planar);
       var c1 = 1 - P.f[0], c2 = c1 + 1 - P.f[1], c3 = c2 + 1 - P.f[2];
-      fvals.textContent = 'φ(t₁, t₂, t₃) = (' + P.f.map(function (x) { return x.toFixed(2); }).join(', ') + ')   ·   φ(s₀, s₁, s₂) = (' + [c1, c2, c3].map(function (x) { return x.toFixed(2); }).join(', ') + ')' + (exact ? '   ·   an integer flow' + (PS_VERTS.indexOf(k) >= 0 ? ', and a vertex' : '') : '');
+      fvals.textContent = 'φ(t) = (' + P.f.map(function (x) { return x.toFixed(2); }).join(', ') + ')  ·  φ(s) = (' + [c1, c2, c3].map(function (x) { return x.toFixed(2); }).join(', ') + ')' + (exact ? '  ·  a route matching' + (PS_VERTS.indexOf(k) >= 0 ? ', and a vertex' : '') : '');
       chips.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === k); });
       sliders.forEach(function (inp, j) { var mx = j === 0 ? 1 : j === 1 ? 2 - P.f[0] : 3 - P.f[0] - P.f[1]; inp.max = String(Math.round(mx * 100)); inp.value = String(Math.round(P.f[j] * 100)); });
     }
@@ -2461,13 +2474,11 @@
     });
     psRedrawers.push(redrawA);
     root.appendChild(section('The Pitman–Stanley graph PS₃', null, [
-      el('p', { 'class': 'intro', text: 'PS₃ has the path 0 → 1 → 2 → 3 and an arc from each of 0, 1, 2 straight to 3. Send one unit of flow in at each of 0, 1 and 2 and take all three out at 3: the netflow is a = (1, 1, 1, −3). A flow is determined by the amounts φ(t₁), φ(t₂), φ(t₃) on the three arcs, and the path can carry what is left exactly when φ(t₁) ≤ 1, φ(t₁) + φ(t₂) ≤ 2 and φ(t₁) + φ(t₂) + φ(t₃) ≤ 3. This is the Pitman–Stanley polytope.' }),
+      el('p', { 'class': 'intro' }, ['PS₃ has the path 0 → 1 → 2 → 3 and an arc tᵢ from each of 0, 1, 2 to 3. One unit of flow enters at each of 0, 1 and 2 (x₁ blue, x₂ red, x₃ yellow) and all three leave at 3. The flows φ(t₁), φ(t₂), φ(t₃) on the arcs determine the rest, and they fill the ', el('b', { text: 'Pitman–Stanley polytope' }), '.']),
       el('div', { 'class': 'ovrow' }, [
-        el('div', { 'class': 'ovcol grow' }, [el('div', { 'class': 'graphwrap' }, [gA]), el('div', { 'class': 'sliders' }, sliders.map(function (inp, k) { return el('label', { 'class': 'sl' }, [el('span', { 'class': 'mono', text: 'φ(t' + sub(k + 1) + ')' }), inp]); })), fvals,
-          el('p', { 'class': 'hint', text: 'x₁ is blue, x₂ red and x₃ yellow. The flow mixes at each vertex, and both edges leaving a vertex carry the same mix: t₁ and s₀ are blue, t₂ and s₁ blend the blue arriving on s₀ with the red of x₂, and t₃ and s₂ blend that with the yellow of x₃. Colors mix like paint (blue and red make purple). At an integer flow the colours come apart into the three routes of a route matching. Hover a stream for the numbers.' })]),
-        el('div', { 'class': 'ovcol' }, [el('div', { 'class': 'animbox' }, [polyA, anim.button]), el('p', { 'class': 'hint', text: 'Drag to turn it. Dashed edges are behind.' })])]),
-      el('p', { 'class': 'intro' }, ['It has 8 vertices and 14 integer flows. An integer flow sends each unit of flow along a single route, so it is a ', el('b', { text: 'route matching' }), ': one route for each inflow, no two of which cross. Each button shows a route matching in the inflow colours, with its integer flow, in the planar framing (another framing can split the same flow into different routes). Click one to move the flow there and see its three routes on the graph.']),
-      chips
+        el('div', { 'class': 'ovcol grow' }, [el('div', { 'class': 'graphwrap psA' }, [gA]), el('div', { 'class': 'sliders three' }, sliders.map(function (inp, k) { return el('label', { 'class': 'sl' }, [el('span', { 'class': 'mono', text: 'φ(t' + sub(k + 1) + ')' }), inp]); })), fvals,
+          el('p', { 'class': 'intro' }, ['Its 14 integer flows are ', el('b', { text: 'route matchings' }), ': one route per inflow, no two crossing (planar framing). Click one to move the flow there.']), chips]),
+        el('div', { 'class': 'ovcol' }, [el('div', { 'class': 'animbox' }, [polyA, anim.button]), el('p', { 'class': 'hint', text: 'Drag the polytope to turn it. Colours mix like paint where the flows meet.' })])])
     ], 'ps-graph'));
     redrawA();
     anim.run();

@@ -666,6 +666,13 @@ body.cfpage main { padding-bottom: 0; }
 .cohcard p { margin: 0; font-size: 15px; line-height: 1.45; }
 .cohcard .psclique .rmpick { flex-direction: column; gap: 0; }
 .cohgo { margin-top: 16px; gap: 14px; align-items: center; } .cohgo .hint { color: var(--onsoft); }
+/* PS3 Polytope pane: fits one screen; sliders on one row of three; purple point with a floor shadow */
+#ps-graph .graphwrap.psA svg { max-height: 190px; }
+.sliders.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 22px; }
+.sliders.three .sl { display: flex; align-items: center; gap: 8px; } .sliders.three .sl input { flex: 1; min-width: 0; width: auto; }
+#ps-graph .routechips.rmchips { margin-top: 2px; }
+#ps-graph .intro { margin-bottom: 8px; }
+.cshadow.ps { fill: #b48fd1; } .chair.ps { stroke: #6b3f91; } .cpoint.sphere.ps { stroke: #3f1f5c; }
 </style>
 </head>
 <body>

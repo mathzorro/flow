@@ -433,3 +433,8 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
 - Faces (ps-faces): Easy / Hard switch (#ps-fc-easy / #ps-fc-hard), Easy by default (P.fc.level). Easy greys out and disables route matchings that conflict with any pick (like the oru₃ builder), offers only the "A clique" example, and clears the picks if a framing switch makes them conflict. Hard is the previous behaviour with conflict messages and all examples. The intro now only defines a clique and points to the next pane.
 - New Coherence pane (ps-coh, Clay), between Faces and Triangulation: the paper's definition (route coherent / route conflict / inflow conflict between x and x′ / coherent), a planar/length switch, three example cards (coherent, route conflict, inflow conflict) with both matchings drawn on the graph (solid/dashed), their glyphs and a sentence; a button "Play the clique game on Hard mode" that sets Hard, clears the picks and returns to Faces.
 - Strip: Polytope · Faces · Coherence · Triangulation · Weak Order · Combinatorics · Build your own.
+
+## PS3 Polytope pane fits one screen (2026-12-13)
+- ps-graph rebuilt like the oru₃ Polytope pane: graph (max 190px), three equal sliders in one row (`.sliders.three`), a short φ(t)/φ(s) readout, one short paragraph, then the 14 route-matching chips (7×2) in the left column under the sliders; the polytope (size 340, pad 20, scale 0.26) on the right. Fits 1440×900 with no scrolling.
+- Shorter intro; the long colour-mixing hint is now one line under the polytope.
+- `drawPoly` got `shadow` (floor shadow at t₃ = 0 plus hairline) and `sphere` (purple radial-gradient ball), like drawCube's teal point on oru₃.
