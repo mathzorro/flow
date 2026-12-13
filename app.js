@@ -1201,14 +1201,15 @@
     });
     // tetrahedra, faces sorted back to front
     var EX = o.noExplode ? 0 : o.explode != null ? o.explode : (ov.explode || 0);
-    var faces = [], dualPos = {}, tetColor = {}; (o.tets || []).forEach(function (T) { tetColor[T.id] = T.color; });
+    var faces = [], faceCount = {}, dualPos = {}, tetColor = {}; (o.tets || []).forEach(function (T) { tetColor[T.id] = T.color; });
     (o.tets || []).forEach(function (T) {
       var cen = [0, 1, 2].map(function (k) { return T.verts.reduce(function (p, q) { return p + q[k]; }, 0) / 4; });
       var off = cen.map(function (c) { return (c - 0.5) * EX * 1.6; });
       var V = T.verts.map(function (p) { return proj([p[0] + off[0], p[1] + off[1], p[2] + off[2]]); });
       dualPos[T.id] = proj([cen[0] + off[0], cen[1] + off[1], cen[2] + off[2]]);
       [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]].forEach(function (f) {
-        faces.push({ T: T, pts: f.map(function (k) { return V[k]; }), far: (V[f[0]].far + V[f[1]].far + V[f[2]].far) / 3 });
+        var fk = f.map(function (k) { return T.verts[k].join(''); }).sort().join('|'); faceCount[fk] = (faceCount[fk] || 0) + 1;
+        faces.push({ T: T, key: fk, pts: f.map(function (k) { return V[k]; }), far: (V[f[0]].far + V[f[1]].far + V[f[2]].far) / 3 });
       });
     });
     faces.sort(function (p, q) { return q.far - p.far; });
@@ -1216,6 +1217,8 @@
       var cls = 'tface' + (o.sel != null ? (F.T.id === o.sel ? ' on' : ' dim') : '');
       var poly = sv('polygon', { points: F.pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '), 'class': cls, fill: F.T.color, stroke: F.T.color });
       if (o.onSelect) { poly.addEventListener('click', function (ev) { if (!state.ovMoved) o.onSelect(F.T.id); }); poly.style.cursor = 'pointer'; }
+      // with the simplices closed up, a face shared by two of them is inside the cube: let clicks reach the outer faces
+      if (EX < 0.01 && faceCount[F.key] > 1) poly.style.pointerEvents = 'none';
       gF.appendChild(poly);
     });
     // vertices

@@ -7,6 +7,8 @@ await p.goto('file://'+__dirname+'/../index.html');await p.evaluate(()=>document
 await p.addStyleTag({content:'.exbar{display:none!important}'});
 const vb=()=>p.evaluate(()=>document.querySelector('#ov-framing .twgrid svg.graph').getAttribute('viewBox'));
 const v0=await vb(); for (const k of [1,2,3]) { await p.click('#ov-tw-'+k); if((await vb())!==v0) errs.push('twisting vertex '+k+' changed the frame'); }
+if((await p.inputValue('#ov-explode'))!=='0') errs.push('triangulation should start closed');
+await p.fill('#ov-explode','35'); await p.dispatchEvent('#ov-explode','input'); // pulled apart, every simplex shows a face
 for (const mode of ['planar','twisted']) {
   const col=p.locator('#ov-triangulations .tri').nth(mode==='planar'?0:1);
   await col.locator('svg.cube').scrollIntoViewIfNeeded(); const box=await col.locator('svg.cube').boundingBox(); const got=new Set();
