@@ -457,6 +457,27 @@ svg.cube .cvert, svg.cube text { pointer-events: none; }
 /* the user's picks for the last two fields */
 :is(#overview, #setup, #explore).cf > section#ov-families { --field: #8a6a2b; } /* Ochre */
 :is(#overview, #setup, #explore).cf > section#ov-general { --field: #55623a; } /* Moss */
+/* oru3 page: every pane is pinned by id, so adding or splitting panes keeps the colours */
+#overview.cf > section#ov-title { --field: #24515c; --on: #fff; padding: 72px 8px 76px; } /* Deep Teal: the opening pane */
+#overview.cf > section#ov-flows { --field: #6c809a; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ov-coherence { --field: #d7ceb2; --on: #222222; --onsoft: rgba(34,34,34,.82); }
+#overview.cf > section#ov-framing { --field: #8b5a42; --on: #fff; --onsoft: rgba(255,255,255,.86); } /* Clay */
+#overview.cf > section#ov-triangulations { --field: #3b1c32; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ov-adjacent { --field: #bb342f; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ov-hasse { --field: #3a3f47; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ov-families, #overview.cf > section#ov-general { --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ov-title > h2 { font: 800 clamp(40px, 5.4vw, 72px)/1.02 var(--gro); letter-spacing: -0.02em; max-width: 18ch; text-wrap: balance; }
+#overview.cf > section#ov-title .herolead { font: 800 clamp(26px, 3vw, 40px)/1.1 var(--gro); color: #d7ceb2; margin: 6px 0 0; }
+/* every bottom bar: black, with a tan button */
+:is(#overview, #setup, #explore).cf .sumbar { background: #222222; color: #fff; border: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+:is(#overview, #setup, #explore).cf .sumbar .hint, :is(#overview, #setup, #explore).cf .sumbar .clab { color: rgba(255,255,255,.72); }
+:is(#overview, #setup, #explore).cf .sumbar .mono, :is(#overview, #setup, #explore).cf .sumbar .cnum { color: #fff; }
+:is(#overview, #setup, #explore).cf .sumbar .sizenote { color: #e3b000; } :is(#overview, #setup, #explore).cf .sumbar.too .sizenote { color: #ff8a80; }
+:is(#overview, #setup, #explore).cf .sumbar.too { box-shadow: inset 6px 0 0 #d42a2a; } :is(#overview, #setup, #explore).cf .sumbar.big { box-shadow: inset 6px 0 0 #e3b000; }
+:is(#overview, #setup, #explore).cf .sumbar .primary { background: #d7ceb2; color: #222222; font: 800 17px var(--gro); padding: 12px 22px; }
+:is(#overview, #setup, #explore).cf .sumbar .primary:hover:not([disabled]) { background: #e6dfc8; }
+:is(#overview, #setup, #explore).cf .sumbar .primary[disabled] { background: #6b675c; color: #bdb8aa; }
+:is(#overview, #setup, #explore).cf .exbar { align-self: flex-end; margin-right: 8px; padding: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 /* families: four stages, each obtained from the one before */
 .famchain { display: flex; flex-direction: column; gap: 0; }
 .famstage { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; background: var(--surface); color: var(--ink); padding: 16px 18px; }

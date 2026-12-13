@@ -1376,8 +1376,10 @@
     });
     ovRedrawers.push(redrawA);
     var sliderBox = el('div', { 'class': 'sliders' }, sliders.map(function (inp, k) { return el('label', { 'class': 'sl' }, [el('span', { 'class': 'mono', text: 'φ(t' + sub(k + 1) + ')' }), inp]); }));
-    root.appendChild(section('The set of all flows on a graph is a polytope.', null, [
-      el('h3', { 'class': 'ovsub', text: 'Flows on the oruga graph' }),
+    root.appendChild(el('section', { 'class': 'card ovhero', id: 'ov-title' }, [
+      el('h2', { text: 'The set of all flows through a network is a polytope.' }),
+      el('p', { 'class': 'herolead', text: 'Let’s explore.' })]));
+    root.appendChild(section('A basic example: the 3-oruga graph', null, [
       el('p', { 'class': 'intro' }, ['The oruga graph oru₃ has vertices 0, 1, 2, 3 and two parallel edges between consecutive vertices. Send one unit of flow in at vertex 0 and out at vertex 3, so the netflow is a = (1, 0, 0, −1). At each step the flow splits between the lower edge s and the upper edge t. Any three amounts φ(t₁), φ(t₂), φ(t₃) between 0 and 1 work, and they determine the flow, so the ',
         el('b', { text: 'flow polytope' }), ' F(a) is the unit cube.']),
       el('div', { 'class': 'ovrow' }, [
@@ -1413,7 +1415,6 @@
     }
     ovRedrawers.push(redrawEx); redrawEx();
     var simplexPart = [
-      el('h3', { 'class': 'ovsub', text: 'A simplex is a collection of routes' }),
       el('p', { 'class': 'intro', text: 'A simplex in three dimensions is a tetrahedron: the convex hull of n + 1 = 4 points that do not lie in a common plane. When those points are vertices of the cube, each one is a route, so a simplex is a collection of 4 routes. A collection is coherent when no two of its routes cross, and has a conflict when two of them do. Here is one of each, with its simplex.' }),
       el('div', { 'class': 'ovrow two' }, [
         el('div', { 'class': 'ovcol tri fr-coh', id: 'ov-ex-coh' }, [el('h3', { text: 'Coherent: no two routes cross' }),
@@ -1566,7 +1567,6 @@
     }
     ovRedrawers.push(redrawTw); redrawTw();
     var framingPart = [
-      el('h3', { 'class': 'ovsub', text: 'A framing determines when two routes cross' }),
       el('p', { 'class': 'intro', text: 'At each vertex, a framing puts the incoming edges in order and the outgoing edges in order. Two routes that meet at a vertex cross there when they arrive in one order and leave in the other. In the drawing, the order is top to bottom right next to the vertex. Twisting a vertex reverses the order of its incoming edges (dragging an outgoing edge across reverses the outgoing ones instead), so pairs of routes that used to cross there no longer do, and the other way around.' }),
       // two columns sized to come out about equal: everything you click on the left, the cube and the stack on the right
       el('div', { 'class': 'twgrid' }, [
@@ -1654,9 +1654,9 @@
       col.appendChild(el('button', { type: 'button', 'class': 'ghost gobtn', id: 'ov-go-' + mode, onclick: function () { openOru3(mode); } }, ['Explore this ' + (mode === 'planar' ? 'planar' : 'twisted') + ' example →']));
       return col;
     }
-    root.appendChild(section('Compatible routes define faces of the flow polytope.', null, [].concat(simplexPart, framingPart), 'ov-coherence'));
+    root.appendChild(section('Compatible routes define faces of the flow polytope.', null, simplexPart, 'ov-coherence'));
+    root.appendChild(section('A framing decides when two routes cross.', null, framingPart, 'ov-framing'));
     root.appendChild(section('What is the interior structure of a flow polytope?', null, [
-      el('h3', { 'class': 'ovsub', text: 'Triangulations and their dual graphs' }),
       el('p', { 'class': 'intro', text: 'Fix a framing. A maximal collection of pairwise coherent routes always has n + 1 = 4 routes, so it is a simplex, and these simplices tile the flow polytope with no overlaps: a unimodular triangulation, as in the work of Danilov, Karzanov and Koshevoy. Different framings give different triangulations of the same cube.' }),
       el('p', { 'class': 'intro' }, ['The ', el('b', { text: 'dual graph' }), ' of a triangulation has one node for each simplex, drawn at its centroid, and an edge joining two simplices whenever they share a facet (a triangle). Two simplices share a facet exactly when their collections of routes differ in a single route, and swapping that route for the other is a flip.']),
       el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull the simplices apart' }), explode])]),
@@ -1746,7 +1746,6 @@
       return col;
     }
     root.appendChild(section('When are two simplices adjacent?', null, [
-      el('h3', { 'class': 'ovsub', text: 'Adjacent simplices share all but one route' }),
       el('p', { 'class': 'intro' }, ['Two simplices of a triangulation are ', el('b', { text: 'adjacent' }), ' when they share a facet. In terms of cliques: two cliques are adjacent when they share all but one route, here 3 of their 4. The dual graph joins adjacent simplices. Click an edge of either dual graph to put its two simplices back side by side and compare their cliques.']),
       el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull the simplices apart' }), explode2])]),
       el('div', { 'class': 'ovrow two' }, [adjacencyColumn('planar'), adjacencyColumn('twisted')])
@@ -1854,7 +1853,6 @@
       return box;
     }
     root.appendChild(section('Adjacent simplices come with a direction.', null, [
-      el('h3', { 'class': 'ovsub', text: 'Flips and the Hasse diagram' }),
       el('p', { 'class': 'intro', text: 'Two adjacent simplices exchange one route for another, and those two routes cross. Coming out of the crossing, one of them leaves on the lower side: call its simplex the lower one. Orienting every edge of the dual graph this way, from lower to higher, gives a partial order on the simplices. Its Hasse diagram draws the lower simplices below, with an arrow up each edge. In the planar framing it is the weak order on permutations of three letters; the twisted framing gives a different lattice.' }),
       hasseCard()
     ], 'ov-hasse'));
@@ -1974,41 +1972,23 @@
       return box;
     }
     root.appendChild(section('Better ways to record a simplex.', null, [
-      el('h3', { 'class': 'ovsub', text: 'From cliques to permutation flows' }),
       el('p', { 'class': 'intro', text: 'Cliques are hard to work with. Other objects record the same simplex more simply. Follow one simplex from its clique to its permutation flow.' }),
       familiesCard()
     ], 'ov-families'));
 
     // ---- card C: what changes with several inflows (leads to the PS3 page)
     root.appendChild(section('What if there are several inflows?', null, [
-      el('h3', { 'class': 'ovsub', text: 'Next: the paper’s example' }),
       el('p', { 'class': 'intro', text: 'Here one unit of flow entered at vertex 0, so every route started at the same place. In the Pitman–Stanley graph PS₃, one unit enters at each of the vertices 0, 1 and 2. A lattice point is then a matching of three routes, and a simplex also records how the routes from different inflows interleave: a shuffle.' }),
       el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-next-ps', onclick: function () { go('example'); } }, ['See three inflows: PS₃ →']),
         el('button', { type: 'button', 'class': 'linkbtn', id: 'btn-start', onclick: function () { go('graph'); } }, ['or skip ahead and build your own graph'])])
     ], 'ov-general'));
-    root.appendChild(exampleBar('Example 1 of 2', 'oru₃: the cube', [['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-hasse', 'Order'], ['ov-families', 'Objects'], ['ov-general', 'More inflows']],
-      [['Skip to choosing a graph', function () { go('graph'); }, 'ghost'], ['Next: PS₃ →', function () { go('example'); }, 'primary']]));
+    root.appendChild(exampleBar([['Next: Multiple inflows →', function () { go('example'); }, 'primary']]));
   }
-  // a floating bar at the bottom of the two example pages: where you are, jumps to each card, and where to go next
-  function exampleBar(kicker, title, links, buttons) {
-    var nav = el('nav', { 'class': 'exlinks', 'aria-label': 'Cards on this page' });
-    links.forEach(function (Lk) {
-      nav.appendChild(el('a', { href: '#' + Lk[0], 'data-target': Lk[0], onclick: function (ev) { ev.preventDefault(); var t = document.getElementById(Lk[0]); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, [Lk[1]]));
-    });
-    var bar = el('div', { 'class': 'sumbar exbar', role: 'region', 'aria-label': 'Example navigation' }, [
-      el('div', { 'class': 'sumspec' }, [el('div', { 'class': 'hint', text: kicker }), el('div', { 'class': 'extitle', text: title })]),
-      nav,
+  // the bar at the bottom of the two example pages: one button to the next page
+  function exampleBar(buttons) {
+    return el('div', { 'class': 'sumbar exbar', role: 'region', 'aria-label': 'Next page' }, [
       el('div', { 'class': 'sumgo' }, buttons.map(function (B) { return el('button', { type: 'button', 'class': B[2], onclick: function () { B[1](); window.scrollTo(0, 0); } }, [B[0]]); }))
     ]);
-    // highlight the card nearest the top of the window
-    function spy() {
-      if (!bar.isConnected) { window.removeEventListener('scroll', spy); return; }
-      var cur = links[0][0];
-      links.forEach(function (Lk) { var t = document.getElementById(Lk[0]); if (t && t.getBoundingClientRect().top < window.innerHeight * 0.35) cur = Lk[0]; });
-      nav.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-target') === cur); });
-    }
-    window.addEventListener('scroll', spy, { passive: true }); setTimeout(spy, 0);
-    return bar;
   }
   // ------------------------------------------------------------ second overview: PS3 with a = (1, 1, 1, -3), the paper's example
   // Coordinates are the flows on the arcs (0,3), (1,3), (2,3), as in the paper's figure, all on the same scale.
@@ -2278,8 +2258,7 @@
       el('p', { 'class': 'intro', text: 'Every framed graph and netflow vector works the same way: permutation flows give a subdivision into cells, counted by the Kostant partition function, and permutation flow shuffles refine it to a triangulation, counted by the Lidskii formula. Orienting the flips gives the weak order on each.' }),
       el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-start-ps', onclick: function () { go('graph'); } }, ['Start: choose a graph →'])])
     ], 'ps-build'));
-    root.appendChild(exampleBar('Example 2 of 2', 'PS₃: the paper’s example', [['ps-graph', 'The graph'], ['ps-framings', 'Cells and simplices'], ['ps-build', 'Build your own']],
-      [['Build your own →', function () { go('graph'); }, 'primary']]));
+    root.appendChild(exampleBar([['Next: Build your own graph →', function () { go('graph'); }, 'primary']]));
   }
   function layered(items, W, gapX, gapY, rankOf) {
     var rows = {}, maxR = 0, pos = {}, xOf = {}, byId = {}, memo = {};

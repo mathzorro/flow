@@ -1,15 +1,26 @@
-// floating navigation bar on the two example pages
+// bottom bar on the two example pages: one tan button and no pane links; panes have no subheadings;
+// the opening pane and the split simplex/framing panes exist
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(600);await p.click('#ov-play');
-await p.click('.exbar a[data-target="ov-triangulations"]');await p.waitForTimeout(900);
-await p.locator('#ov-adjacent line.dualhit').nth(0).dispatchEvent('click');await p.waitForTimeout(200);
-await p.screenshot({path:'/tmp/bar1.png'});
+await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(600);
+const ids=await p.$$eval('#overview > section',s=>s.map(x=>x.id));
+const want=['ov-title','ov-flows','ov-coherence','ov-framing','ov-triangulations','ov-adjacent','ov-hasse','ov-families','ov-general'];
+if(JSON.stringify(ids)!==JSON.stringify(want)) errs.push('panes '+JSON.stringify(ids));
+const t=await p.textContent('#ov-title h2'); if(!/flows through a network is a polytope/.test(t)) errs.push('title '+t);
+if(!/A basic example: the 3-oruga graph/.test(await p.textContent('#ov-flows h2'))) errs.push('flows title');
+if(await p.locator('#overview .ovsub').count()) errs.push('subheadings remain');
+const fields=await p.$$eval('#overview > section',s=>s.map(x=>getComputedStyle(x).backgroundColor));
+for(let i=1;i<fields.length;i++) if(fields[i]===fields[i-1]) errs.push('same colour on neighbours '+i);
+let btns=await p.$$eval('.exbar button',x=>x.map(b=>b.textContent));
+if(await p.locator('.exbar a').count()) errs.push('pane links remain');
+if(btns.length!==1||!/Next: Multiple inflows/.test(btns[0])) errs.push('oru3 bar '+JSON.stringify(btns));
+const bg=await p.$eval('.exbar',e=>getComputedStyle(e).backgroundColor), bb=await p.$eval('.exbar button',e=>getComputedStyle(e).backgroundColor);
+if(bg!=='rgb(34, 34, 34)'||bb!=='rgb(215, 206, 178)') errs.push('bar colours '+bg+' '+bb);
 await p.click('.exbar button.primary');await p.waitForTimeout(600);
-await p.screenshot({path:'/tmp/bar2.png'});
-console.log(await p.$$eval('.exbar a',a=>a.map(x=>x.textContent)));
-const btns=await p.$$eval('.exbar button',x=>x.map(b=>b.textContent));
+btns=await p.$$eval('.exbar button',x=>x.map(b=>b.textContent));
 if(btns.length!==1||!/Build your own/.test(btns[0])) errs.push('PS3 bar buttons: '+JSON.stringify(btns));
-console.log('ps3 bar',JSON.stringify(btns));
-console.log('errs',JSON.stringify(errs));await b.close();})();
+await p.click('.exbar button.primary');await p.waitForTimeout(600);
+const sb=await p.$eval('.sumbar',e=>getComputedStyle(e).backgroundColor), sbb=await p.$eval('.sumbar button.primary',e=>getComputedStyle(e).backgroundColor);
+if(sb!=='rgb(34, 34, 34)'||!/215, 206, 178|107, 103, 92/.test(sbb)) errs.push('graph bar colours '+sb+' '+sbb);
+console.log('errs',JSON.stringify(errs));await b.close();if(errs.length)process.exit(1);})();

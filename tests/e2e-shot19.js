@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const p=await b.newPage({viewport:{width:1400,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(600);
 await p.click('#ov-play');
-const bad=[];const H=()=>p.evaluate(()=>document.getElementById('ov-coherence').getBoundingClientRect().height);
+const bad=[];const H=()=>p.evaluate(()=>document.getElementById('ov-framing').getBoundingClientRect().height);
 const h0=await H();
 // planar: (1,0,0) blocks (0,1,0); twisting vertex 1 unblocks it
 await p.click('.pairchips [data-bits="100"]');
@@ -24,6 +24,6 @@ for (const tw of [[0,0,0],[1,0,0],[0,1,0],[1,1,1]]) {
   console.log('framing',tw.join(''),name,'picks',n);
 }
 await p.locator('#ov-tw-verdict').scrollIntoViewIfNeeded();
-await p.locator('#ov-coherence').screenshot({path:'/tmp/shots/framing.png'});
+await p.locator('#ov-framing').screenshot({path:'/tmp/shots/framing.png'});
 console.log('BAD',bad.length,JSON.stringify(bad),'errors',JSON.stringify(errs));
 await b.close(); if(bad.length||errs.length) process.exit(1);})();
