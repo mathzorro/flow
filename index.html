@@ -590,6 +590,11 @@ body.cfpage main { padding-bottom: 0; }
 .hsright .hsside { position: static; }
 #overview.cf #ov-framing .twhint { font-size: 17px; line-height: 1.45; color: var(--on); }
 #ov-framing .pairchips .rchip { flex-direction: column; gap: 2px; }
+#overview .twhead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+#overview .twhead .twhint { margin: 0; }
+#overview.cf .twstatus { font: 700 17px var(--gro); color: var(--on); white-space: nowrap; }
+#overview.cf .twstatus.done { color: #d7ceb2; }
+#ov-framing .pairchips { display: grid !important; grid-template-columns: repeat(4, max-content); gap: 8px; justify-content: center; }
 </style>
 </head>
 <body>
@@ -2622,7 +2627,7 @@ body.cfpage main { padding-bottom: 0; }
       ov.pick.forEach(function (pk) { if (pk === key) return; var ws = F.r.compareAt(F.rid[key], F.rid[pk]).filter(function (c) { return c.pre * c.suf < 0; }).map(function (c) { return c.w; }); if (ws.length) out.push({ other: pk, ws: ws }); });
       return out;
     }
-    var twStack = el('div', { 'class': 'twstack' }), twGraph = el('div', { 'class': 'graphwrap small twgraph' }), twCube = el('div', { 'class': 'cubebox' }), twVerdict = el('p', { 'class': 'verdict', id: 'ov-tw-verdict' });
+    var twStack = el('div', { 'class': 'twstack' }), twGraph = el('div', { 'class': 'graphwrap small twgraph' }), twCube = el('div', { 'class': 'cubebox' }), twVerdict = el('span', { 'class': 'twstatus', id: 'ov-tw-verdict', 'aria-live': 'polite' });
     var twBtns = el('div', { 'class': 'row wrap' }), twChips = el('div', { 'class': 'row wrap routechips pairchips', role: 'group', 'aria-label': 'Build a coherent collection of routes' });
     D.planar.bits.forEach(function (b) {
       var key = bitStr(b);
@@ -2710,12 +2715,10 @@ body.cfpage main { padding-bottom: 0; }
         b.title = cl.length ? 'crosses ' + cl.map(function (c) { return tripStr(bitsOf(c.other)) + ' at vertex ' + c.ws.join(' and '); }).join('; ') : on ? 'click to remove' : 'click to add';
       });
       // the verdict
-      twVerdict.textContent = '';
       var P = ov.pick.length;
-      twVerdict.className = 'verdict' + (P === 4 ? ' done' : '');
-      if (!P) twVerdict.appendChild(document.createTextNode('Click a route to start a collection. Routes that cross one of your picks turn grey; hover over one to see where they cross.'));
-      else if (P < 4) twVerdict.appendChild(document.createTextNode(P + ' coherent route' + (P > 1 ? 's' : '') + ' picked. ' + nBlocked + ' of the other routes cross one of them and are greyed out. Keep adding routes until none are left.'));
-      else { twVerdict.appendChild(el('b', { text: 'A maximal coherent collection. ' })); twVerdict.appendChild(document.createTextNode('Its 4 routes are the vertices of a simplex in the triangulation for this framing. Twist a vertex or remove a route to try another.')); }
+      twVerdict.textContent = P >= 4 ? 'You found a clique!' : (4 - P) + ' to go.';
+      twVerdict.classList.toggle('done', P >= 4);
+      twStack.textContent = '';
       // the cube: the picked vertices, the segments between them, and the simplex once there are 4
       // every face spanned by the picks is colored by the average of its routes' colors
       function avgColor(keys) {
@@ -2747,7 +2750,7 @@ body.cfpage main { padding-bottom: 0; }
       // two columns sized to come out about equal: everything you click on the left, the cube and the stack on the right
       el('div', { 'class': 'twgrid' }, [
         el('div', { 'class': 'ovcol' }, [twBtns, twGraph,
-          el('p', { 'class': 'hint twhint', text: 'Build a collection of coherent routes based on your framing.' }), twChips, twVerdict]),
+          el('div', { 'class': 'twhead' }, [el('p', { 'class': 'hint twhint', text: 'Build a collection of four coherent routes based on your framing.' }), twVerdict]), twChips]),
         el('div', { 'class': 'ovcol tight' }, [twCube, twStack])
       ])
     ];
