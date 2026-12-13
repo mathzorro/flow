@@ -353,7 +353,7 @@ svg.minih line.hlhit:hover, svg.minih line.hlhit:focus { stroke: rgba(18,144,142
 .cshadow { fill: #7fd1cd; fill-opacity: .75; }
 .chair { stroke: #12908e; stroke-width: .9; stroke-opacity: .8; }
 .cpoint.sphere { stroke: #0a5553; stroke-width: .6; }
-#ov-flows .routechips.teal { display: grid; grid-template-columns: repeat(4, max-content); gap: 8px; }
+#ov-flows .routechips.teal { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px; }
 .pf-e { fill: none; stroke: #8a96a3; stroke-width: 1.1; }
 .pf-v { fill: var(--ink); }
 .pf-w { font: 600 10px var(--mono); fill: var(--ink); }
@@ -391,7 +391,7 @@ table.dict.adj { font-size: 12px; } table.dict.adj td, table.dict.adj th { white
 :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .graphwrap, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .cubebox, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .ovinfo, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .ghost:not(.on), :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .animbox { background: transparent !important; }
 :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] { background: color-mix(in srgb, var(--fr) 7%, #ffffff); }
 #ov-flows .routechips.teal { justify-content: center; justify-self: center; align-self: center; margin: 0 auto; }
-#ov-flows .routechips.teal .rchip { padding: 8px 14px; gap: 4px; }
+#ov-flows .routechips.teal .rchip, #overview .spchips .rchip { padding: 8px 14px; gap: 4px; }
 :is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+1) { --field: #6c809a; } /* Slate Grey, continues the header */
 :is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+2) { --field: #d7ceb2; --on: #222222; --onsoft: rgba(34,34,34,.82); } /* Sand Dune */
 :is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+3) { --field: #3b1c32; } /* Midnight Violet */
@@ -588,6 +588,30 @@ body.cfpage main { padding-bottom: 0; }
 #ov-adjacent .exrow { flex-wrap: nowrap; }
 .hsright { display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(var(--hdr, 80px) + 16px); }
 .hsright .hsside { position: static; }
+/* Flows and Simplices share a right-hand block (cube and route buttons) that stays still when one pane hands over to the other */
+#overview .leadtext { min-height: 104px; display: flex; flex-direction: column; gap: 10px; }
+#overview.cf .leadtext .intro, #overview.cf .leadtext p { color: var(--onsoft); font-size: 17px; line-height: 1.5; margin: 0; max-width: none; }
+#overview.cf .keepfoot .hint, #overview.cf .keepfoot .chk { color: var(--on); }
+#overview .pairrow { display: flex; gap: 20px; align-items: flex-start; }
+#overview .pairrow > .grow { flex: 1 1 0; min-width: 0; }
+#overview .keepcol { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+#overview .keepfig { display: flex; gap: 10px; align-items: flex-start; }
+#overview .keepfig .routechips { display: grid !important; grid-template-columns: repeat(2, max-content); gap: 8px; margin: 0 !important; justify-content: start !important; }
+#overview .keepfoot { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+#overview .ghostslot { visibility: hidden; }
+#overview .spleft { gap: 12px; } #overview .spleft .verdict { font-size: 16px; line-height: 1.45; }
+#overview .spstack { align-self: flex-start; }
+#overview .spchips .rchip.clash { border-color: #d1495b !important; background: #fdecee !important; }
+#overview .spchips .rchip.on:not(.clash) { border-color: #12908e; background: #e0f3f2; }
+.verdict.nudge { box-shadow: inset 6px 0 0 #e3b000 !important; }
+svg.cube .cvhit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }
+svg.cube .cseg.hull { stroke-width: 3; }
+#overview.story > section.card.softleaving .fadeable, #overview.story > section.card.softleaving > h2, #overview.story > section.card.softleaving .cpoint, #overview.story > section.card.softleaving .cshadow, #overview.story > section.card.softleaving .chair, #overview.story > section.card.softleaving .playbtn, #overview.story > section.card.softleaving .caxis { opacity: 0; transition: opacity .3s ease-in; }
+#overview.story > section.card.cur.softin { animation: bgshift .7s ease both; }
+#overview.story > section.card.softin .fadeable, #overview.story > section.card.softin > h2, #overview.story > section.card.softin .cface, #overview.story > section.card.softin .cseg.hull { animation: fadein .55s .15s ease-out both; }
+@keyframes bgshift { from { background-color: var(--fromfield); box-shadow: 0 0 0 100vmax var(--fromfield); } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 1100px) { #overview .pairrow { flex-wrap: wrap; } #overview .keepcol { flex: 1 1 100%; } }
 </style>
 </head>
 <body>
@@ -2352,7 +2376,7 @@ body.cfpage main { padding-bottom: 0; }
     }
     var PAD = o.pad || 0, svg = sv('svg', { viewBox: (-PAD) + ' ' + (-PAD) + ' ' + (S + 2 * PAD) + ' ' + (S + 2 * PAD), width: S + 2 * PAD, height: S + 2 * PAD, 'class': 'cube', role: 'img', 'aria-label': o.label || 'The flow polytope, a cube' });
     // layers, back to front: hidden edges, faces, the moving point (inside the cube), visible edges, vertices and labels
-    var gB = sv('g'), gF = sv('g'), gMid = sv('g'), gFront = sv('g'), gV = sv('g');
+    var gB = sv('g'), gF = sv('g'), gMid = sv('g'), gFront = sv('g'), gV = sv('g'), gHit = sv('g');
     var corners = []; for (var i = 0; i < 8; i++) corners.push([(i >> 2) & 1, (i >> 1) & 1, i & 1]);
     corners.forEach(function (a, i) { corners.forEach(function (b, j) {
       if (j <= i || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) !== 1) return;
@@ -2392,6 +2416,7 @@ body.cfpage main { padding-bottom: 0; }
       var P = proj([c[0] + selOff[0], c[1] + selOff[1], c[2] + selOff[2]]), b = bitStr(c), hot = o.hot && o.hot.indexOf(b) >= 0;
       if (o.tets && o.tets.length && !hot) return;
       var hc = hot && o.hotColor && o.hotColor[b];
+      if (o.onVertex) { var hit = sv('circle', { cx: P.x, cy: P.y, r: 13, 'class': 'cvhit', 'data-bits': b }); hit.addEventListener('click', function () { if (!state.ovMoved) o.onVertex(b); }); gHit.appendChild(hit); }
       gV.appendChild(sv('circle', { cx: P.x, cy: P.y, r: hot ? 6 : 4, 'class': 'cvert' + (hot ? ' hot' + (o.tealHot && !hc ? ' teal' : '') : ''), style: hc ? 'fill:' + hc : null }));
       var lx = P.x + (P.x >= cx ? 9 : -9);
       if (o.routeLabels) routeGlyph(gV, lx, P.y - 9, c, P.x < cx, hot);
@@ -2416,7 +2441,7 @@ body.cfpage main { padding-bottom: 0; }
       } else gMid.appendChild(sv('circle', { cx: Pp.x, cy: Pp.y, r: 6.5, 'class': 'cpoint teal' }));
     }
     if (o.dual) { var gD = sv('g', { 'class': 'dual' }); drawDual(gD, dualPos, o.dual, function (id) { return tetColor[id]; }, o.onDualEdge, o.dualSel); gV.insertBefore(gD, gV.firstChild); }
-    svg.appendChild(gB); svg.appendChild(gF); svg.appendChild(gMid); svg.appendChild(gFront); svg.appendChild(gV);
+    svg.appendChild(gB); svg.appendChild(gF); svg.appendChild(gMid); svg.appendChild(gFront); svg.appendChild(gV); svg.appendChild(gHit);
     // drag to rotate
     svg.addEventListener('pointerdown', function (ev) {
       var x0 = ev.clientX, y0 = ev.clientY, yaw0 = ov.yaw, p0 = ov.pitch; state.ovMoved = false;
@@ -2548,14 +2573,16 @@ body.cfpage main { padding-bottom: 0; }
       el('h2', { text: 'The set of all flows through a network is a polytope.' }),
       el('p', { 'class': 'herolead', text: 'Let’s explore.' })]));
     root.appendChild(section('A basic example: the 3-oruga graph', null, [
-      el('p', { 'class': 'intro' }, ['The 3-oruga graph has three pairs of parallel edges. Send one unit of flow in at vertex 0 and out at vertex 3. The flow splits at each vertex. The flow in all six edges is determined by the flow φ(t₁), φ(t₂), φ(t₃) in the upper three edges, so the flow polytope F', el('sub', { text: 'G' }), '(a) is the unit cube.']),
-      el('div', { 'class': 'ovrow' }, [
-        el('div', { 'class': 'ovcol grow' }, [el('div', { 'class': 'graphwrap' }, [gA]), sliderBox, fvals,
-          el('p', { 'class': 'intro', text: 'Its 8 vertices are the unit flows along a single route from the inflow to y, one for each choice of s or t at every step. Click a route to move the flow to that vertex.' }), chips]),
-        el('div', { 'class': 'ovcol' }, [el('div', { 'class': 'animbox' }, [cubeA, anim.button]),
-          el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', id: 'ov-routelabels', checked: ov.routeLabels ? '' : null, onchange: function (ev) { ov.routeLabels = ev.target.checked; redrawA(); } }), ' Label the vertices by their routes']),
-          el('p', { 'class': 'hint', text: 'Drag the cube to turn it.' })])])
+      el('div', { 'class': 'leadtext fadeable' }, [el('p', { 'class': 'intro' }, ['The 3-oruga graph has three pairs of parallel edges. Send one unit of flow in at vertex 0 and out at vertex 3. The flow splits at each vertex. The flow in all six edges is determined by the flow φ(t₁), φ(t₂), φ(t₃) in the upper three edges, so the flow polytope F', el('sub', { text: 'G' }), '(a) is the unit cube.'])]),
+      el('div', { 'class': 'ovrow pairrow' }, [
+        el('div', { 'class': 'ovcol grow fadeable' }, [el('div', { 'class': 'graphwrap' }, [gA]), sliderBox, fvals,
+          el('p', { 'class': 'intro', text: 'Its 8 vertices are the unit flows along a single route from the inflow to y, one for each choice of s or t at every step. Click a route to move the flow to that vertex.' })]),
+        el('div', { 'class': 'keepcol' }, [
+          el('div', { 'class': 'keepfig' }, [el('div', { 'class': 'animbox' }, [cubeA, anim.button]), chips]),
+          el('div', { 'class': 'keepfoot' }, [el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', id: 'ov-routelabels', checked: ov.routeLabels ? '' : null, onchange: function (ev) { ov.routeLabels = ev.target.checked; ovRedraw(); } }), ' Label the vertices by their routes']),
+            el('span', { 'class': 'hint', text: 'Drag the cube to turn it.' })])])])
     ], 'ov-flows'));
+    root.lastChild.setAttribute('data-pair', 'cube');
     redrawA();
     anim.run();
 
@@ -2573,25 +2600,60 @@ body.cfpage main { padding-bottom: 0; }
     }
     function bitsOf(str) { return str.split('').map(Number); }
     function midOf(a, b) { return a.map(function (x, k) { return (x + b[k]) / 2; }); }
+    // the Simplices pane keeps the Flows pane's cube and route buttons in the same place: pick vertices, see their hull
     var exCoh = ['111', '110', '100', '000'], exBad = ['111', '100', '010', '000'];
-    var exCubeA = el('div', { 'class': 'cubebox' }), exCubeB = el('div', { 'class': 'cubebox' });
-    function redrawEx() {
-      exCubeA.textContent = ''; exCubeB.textContent = '';
-      exCubeA.appendChild(drawCube({ size: 190, pad: 32, scale: 0.36, noExplode: true, tets: [{ id: 'coh', color: '#12908e', verts: exCoh.map(bitsOf) }], hot: exCoh, tealHot: true, label: 'the simplex of four coherent routes' }));
-      exCubeB.appendChild(drawCube({ size: 190, pad: 32, scale: 0.36, noExplode: true, tealHot: true, tets: [{ id: 'bad', color: '#d1495b', verts: exBad.map(bitsOf) }], hot: exBad, hotColor: { '100': '#d1495b', '010': '#d1495b', '111': '#3d4650', '000': '#3d4650' }, label: 'the simplex of four routes with a conflict' }));
+    if (!ov.sel4) ov.sel4 = exCoh.slice();
+    var spCube = el('div', { 'class': 'cubebox' }), spVerdict = el('p', { 'class': 'verdict', id: 'ov-sp-verdict' }), spStack = el('div', { 'class': 'twstack spstack' });
+    var spChips = el('div', { 'class': 'row wrap routechips teal spchips', role: 'group', 'aria-label': 'Pick vertices of the cube' });
+    D.planar.bits.forEach(function (b) {
+      spChips.appendChild(el('button', { type: 'button', 'class': 'rchip', 'data-bits': bitStr(b), onclick: function () { toggleSel(bitStr(b)); } }, [el('span', { 'class': 'mono', text: tripStr(b) }), chipGlyph(b)]));
+    });
+    function toggleSel(k) { var at = ov.sel4.indexOf(k); if (at >= 0) ov.sel4.splice(at, 1); else if (ov.sel4.length < 4) ov.sel4.push(k); else { spVerdict.classList.add('nudge'); spVerdict.textContent = 'A simplex here has at most 4 vertices. Unpick one first.'; return; } redrawSp(); }
+    function spClashes() { // pairs of picked routes that cross in the planar framing, and where
+      var F = framed([false, false, false, false], [false, false, false, false]), out = [];
+      ov.sel4.forEach(function (p1, i) { ov.sel4.forEach(function (p2, j) { if (j <= i) return;
+        var ws = F.r.compareAt(F.rid[p1], F.rid[p2]).filter(function (c) { return c.pre * c.suf < 0; }).map(function (c) { return c.w; });
+        if (ws.length) out.push({ a: p1, b: p2, ws: ws }); }); });
+      return out;
     }
-    ovRedrawers.push(redrawEx); redrawEx();
+    function redrawSp() {
+      var sel = D.planar.bits.map(bitStr).filter(function (k) { return ov.sel4.indexOf(k) >= 0; }).reverse(), n = sel.length, cl = spClashes(), bad = {}, col = cl.length ? '#d1495b' : '#12908e';
+      cl.forEach(function (c) { bad[c.a] = bad[c.b] = true; });
+      var V = sel.map(bitsOf), faces = [], segs = [];
+      if (n === 2) segs.push({ a: V[0], b: V[1], color: col, cls: 'hull' });
+      if (n === 3) faces.push({ verts: V, color: col });
+      if (n === 4) [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]].forEach(function (f) { faces.push({ verts: f.map(function (k) { return V[k]; }), color: col }); });
+      var hc = {}; sel.forEach(function (k) { hc[k] = bad[k] ? '#d1495b' : '#12908e'; });
+      spCube.textContent = '';
+      spCube.appendChild(drawCube({ size: 340, hot: sel, hotColor: hc, tealHot: true, routeLabels: !!ov.routeLabels, faces: faces, segs: segs, onVertex: toggleSel, label: 'the picked vertices of the cube and their convex hull' }));
+      spChips.querySelectorAll('button').forEach(function (bt) { var k = bt.getAttribute('data-bits'), on = sel.indexOf(k) >= 0; bt.classList.toggle('on', on); bt.classList.toggle('clash', !!bad[k]); bt.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      spStack.textContent = '';
+      if (n) spStack.appendChild(routeStack(sel.map(function (k) { return { bits: bitsOf(k), clash: !!bad[k], color: bad[k] ? null : '#12908e' }; }), cl.length ? cl[0].ws[0] : null));
+      spVerdict.classList.remove('nudge');
+      spVerdict.className = 'verdict ' + (cl.length ? 'bad' : n === 4 ? 'ok' : '');
+      var shape = ['', 'a single vertex', 'a segment', 'a triangle', 'a simplex: a tetrahedron'][n];
+      spVerdict.textContent = !n ? 'Click routes, or vertices of the cube, to pick up to 4 of them.'
+        : cl.length ? 'Route conflict: ' + cl.map(function (c) { return tripStr(bitsOf(c.a)) + ' and ' + tripStr(bitsOf(c.b)) + ' cross at vertex ' + c.ws.join(' and '); }).join('; ') + '.'
+        : (n === 1 ? 'One route.' : 'Coherent: no two of these ' + n + ' routes cross.') + ' Their convex hull is ' + shape + '.' + (n < 4 ? ' Pick ' + (4 - n) + ' more for a full-dimensional simplex.' : '');
+    }
+    ovRedrawers.push(redrawSp);
     var simplexPart = [
-      el('p', { 'class': 'intro', text: 'A full-dimensional simplex is the convex hull of n+1=4 vertices. Since every vertex corresponds to a route, so a simplex corresponds to a collection of 4 routes.' }),
-      el('p', { 'class': 'intro' }, ['A collection is ', el('em', { text: 'coherent' }), ' when no two of its routes cross, and has a ', el('em', { text: 'route conflict' }), ' when two of them do.']),
-      el('div', { 'class': 'ovrow two' }, [
-        el('div', { 'class': 'ovcol tri fr-coh', id: 'ov-ex-coh' }, [el('h3', { text: 'Coherent: no two routes cross' }),
-          el('div', { 'class': 'exrow' }, [routeStack(exCoh.map(function (b) { return { bits: bitsOf(b) }; })), exCubeA])]),
-        el('div', { 'class': 'ovcol tri fr-bad', id: 'ov-ex-bad' }, [el('h3', { text: 'A conflict: two routes cross' }),
-          el('div', { 'class': 'exrow' }, [routeStack(exBad.map(function (b) { var c = b === '100' || b === '010'; return { bits: bitsOf(b), clash: c, color: c ? null : '#3d4650' }; }), 1), exCubeB]),
-          el('p', { 'class': 'hint', text: 'The routes (1, 0, 0) and (0, 1, 0) cross at vertex 1: the first arrives on the upper edge t₁ and leaves on the lower edge s₁, and the second does the opposite.' })])
-      ])
+      el('div', { 'class': 'leadtext fadeable' }, [
+        el('p', { 'class': 'intro', text: 'A full-dimensional simplex is the convex hull of n+1=4 vertices. Since every vertex corresponds to a route, so a simplex corresponds to a collection of 4 routes.' }),
+        el('p', { 'class': 'intro' }, ['A collection is ', el('em', { text: 'coherent' }), ' when no two of its routes cross, and has a ', el('em', { text: 'route conflict' }), ' when two of them do.'])]),
+      el('div', { 'class': 'ovrow pairrow' }, [
+        el('div', { 'class': 'ovcol grow fadeable spleft' }, [spVerdict, spStack,
+          el('div', { 'class': 'row wrap spex' }, [
+            el('button', { type: 'button', 'class': 'ghost', id: 'ov-sp-coh', onclick: function () { ov.sel4 = exCoh.slice(); redrawSp(); } }, ['Coherent example']),
+            el('button', { type: 'button', 'class': 'ghost', id: 'ov-sp-bad', onclick: function () { ov.sel4 = exBad.slice(); redrawSp(); } }, ['Conflict example']),
+            el('button', { type: 'button', 'class': 'ghost', id: 'ov-sp-clear', onclick: function () { ov.sel4 = []; redrawSp(); } }, ['Clear'])]),
+          el('p', { 'class': 'hint', text: 'Two routes cross at a vertex when one arrives above the other and leaves below it.' })]),
+        el('div', { 'class': 'keepcol' }, [
+          el('div', { 'class': 'keepfig' }, [el('div', { 'class': 'animbox' }, [spCube, el('span', { 'class': 'playbtn ghostslot', 'aria-hidden': 'true' })]), spChips]),
+          el('div', { 'class': 'keepfoot' }, [el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', checked: ov.routeLabels ? '' : null, onchange: function (ev) { ov.routeLabels = ev.target.checked; document.getElementById('ov-routelabels').checked = ov.routeLabels; ovRedraw(); } }), ' Label the vertices by their routes']),
+            el('span', { 'class': 'hint', text: 'Drag the cube to turn it.' })])])])
     ];
+    redrawSp();
 
     // twist vertices one at a time, then build a coherent collection of routes under that framing
     if (!ov.tw) ov.tw = [false, false, false, false]; // incoming order reversed at vertex v
@@ -2823,6 +2885,7 @@ body.cfpage main { padding-bottom: 0; }
       return col;
     }
     root.appendChild(section('Coherent routes define faces of the flow polytope.', null, simplexPart, 'ov-coherence'));
+    root.lastChild.setAttribute('data-pair', 'cube');
     root.appendChild(section('A framing decides when two routes cross.', null, framingPart, 'ov-framing'));
     root.appendChild(section('What is the interior structure of a flow polytope?', null, [
       el('p', { 'class': 'intro', text: 'Fix a framing. A maximal collection of pairwise coherent routes always has n + 1 = 4 routes, so it is a simplex, and these simplices tile the flow polytope with no overlaps: a unimodular triangulation, as in the work of Danilov, Karzanov and Koshevoy. Different framings give different triangulations of the same cube.' }),
@@ -3183,14 +3246,18 @@ body.cfpage main { padding-bottom: 0; }
     var busy = null;
     function show(id, atEnd) {
       if (id === state.pane[page] || !document.getElementById(id)) return;
-      var old = root.querySelector('section.card.cur');
+      var old = root.querySelector('section.card.cur'), nu = document.getElementById(id);
+      // a handover pair (Flows and Simplices) keeps the cube and the route buttons still; only the rest fades
+      var soft = old && old.getAttribute('data-pair') && old.getAttribute('data-pair') === nu.getAttribute('data-pair');
       state.pane[page] = id; labels(); // set at once, so quick clicks step on from here
       if (busy) clearTimeout(busy);
-      if (old) old.classList.add('leaving');
+      root.querySelectorAll('section.card.softin').forEach(function (x) { x.classList.remove('softin'); });
+      if (old) old.classList.add(soft ? 'softleaving' : 'leaving');
       busy = setTimeout(function () {
-        busy = null; root.querySelectorAll('section.card.leaving').forEach(function (x) { x.classList.remove('leaving'); });
+        busy = null; root.querySelectorAll('section.card.leaving, section.card.softleaving').forEach(function (x) { x.classList.remove('leaving'); x.classList.remove('softleaving'); });
+        if (soft) { nu.style.setProperty('--fromfield', getComputedStyle(old).backgroundColor); nu.classList.add('softin'); }
         mark(); window.scrollTo(0, atEnd ? document.documentElement.scrollHeight : 0);
-      }, old ? 220 : 0);
+      }, old ? (soft ? 320 : 220) : 0);
     }
     mark();
   }

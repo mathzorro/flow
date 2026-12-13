@@ -390,3 +390,13 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
     - Order: the framing toggle moved above the side panel (`.hsright`, which is sticky). The rank gap is nodeH + 46.
   - At 1280×800, Flows, Interior and Adjacency still scroll by about 30 to 100px.
 - **Simplices pane text (Dec 13):** the title is now "Coherent routes define faces of the flow polytope." The intro uses the user's wording in two paragraphs, with *coherent* and *route conflict* in italics.
+- **Flows → Simplices handover (Dec 13):** built from the user's design.
+  - **Shared right-hand block (`.keepcol`):** the Flows and Simplices panes both place, in exactly the same spot, the cube (340), with the 8 route buttons in a 2-column grid beside it, and a footer row under them (the vertex-label checkbox and "Drag the cube to turn it."). On Simplices, a hidden play-button slot keeps the sizes equal. The intro block (`.leadtext`) has a fixed min-height of 104px, so the block starts at the same height on both panes; e2e-shot26 checks they match to the pixel.
+  - **Soft handover:** both sections carry `data-pair="cube"`. `storyPager.show` sees the pair and adds `softleaving` to the old pane, which fades only its `.fadeable` parts (text, graph, sliders, readout), the title, the moving point, its shadow and hairline, the play button and the axes. The new pane gets `softin`: its field colour animates from the old one (`bgshift`, using `--fromfield`), and its text, title and hull fade in. The cube and the buttons do not move.
+  - **Simplices picker** (replaces the side-by-side coherent and conflict panels):
+    - Pick up to 4 routes with the buttons or by clicking cube vertices (`drawCube` option `onVertex`, which adds transparent `.cvhit` circles).
+    - The convex hull is drawn: a segment, a triangle, or the 4 faces of a tetrahedron. It is teal when coherent and red when there is a route conflict.
+    - Crossing pairs come from the planar `framed(...)` setup via `compareAt`. Their buttons, cube vertices and route-stack rows turn red, and `#ov-sp-verdict` names the crossing routes and the vertex.
+    - The selection is `ov.sel4` and starts on the coherent example (1,1,1), (1,1,0), (1,0,0), (0,0,0). Buttons: `#ov-sp-coh`, `#ov-sp-bad`, `#ov-sp-clear`.
+  - **Test:** tests/e2e-shot26.js.
+  - **Testing note:** run tests with cwd /tmp. The project-files mount can drop the process's cwd mid-run (ENOENT uv_cwd), which was the cause of the "Node.js v22" failures of the late tests in run-all.
