@@ -403,3 +403,4 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
 - **Handover reverted (Dec 13):** the user did not like the Flows → Simplices handover and dropped scrollytelling for now. app.js and head.html are back to commit 2a798c8, and e2e-shot26 is removed. The note above on the handover describes code that no longer exists. Paging one pane at a time stays.
 - **Pane names (Dec 13):** Welcome, Polytope, Faces, Framing, Triangulation, Adjacency, Weak Order, Combinatorics, for the panes ov-title, ov-flows, ov-coherence, ov-framing, ov-triangulations, ov-adjacent, ov-hasse and ov-families.
 - **Testing:** run tests with cwd /tmp. The project-files mount can drop a process's cwd (ENOENT uv_cwd).
+- **Faces text (Dec 13):** the intro now reads "…a simplex is a collection of 4 routes, also called a **clique**. A clique is **coherent** when no two of its routes cross, and has a **route conflict** when two of them do." The key terms are in bold.

@@ -1415,8 +1415,8 @@
     }
     ovRedrawers.push(redrawEx); redrawEx();
     var simplexPart = [
-      el('p', { 'class': 'intro', text: 'A full-dimensional simplex is the convex hull of n+1=4 vertices. Since every vertex corresponds to a route, so a simplex corresponds to a collection of 4 routes.' }),
-      el('p', { 'class': 'intro' }, ['A collection is ', el('em', { text: 'coherent' }), ' when no two of its routes cross, and has a ', el('em', { text: 'route conflict' }), ' when two of them do.']),
+      el('p', { 'class': 'intro' }, ['A full-dimensional simplex is the convex hull of n+1=4 vertices. Since every vertex corresponds to a route, a simplex is a collection of 4 routes, also called a ', el('b', { text: 'clique' }), '.']),
+      el('p', { 'class': 'intro' }, ['A clique is ', el('b', { text: 'coherent' }), ' when no two of its routes cross, and has a ', el('b', { text: 'route conflict' }), ' when two of them do.']),
       el('div', { 'class': 'ovrow two' }, [
         el('div', { 'class': 'ovcol tri fr-coh', id: 'ov-ex-coh' }, [el('h3', { text: 'Coherent: no two routes cross' }),
           el('div', { 'class': 'exrow' }, [routeStack(exCoh.map(function (b) { return { bits: bitsOf(b) }; })), exCubeA])]),
