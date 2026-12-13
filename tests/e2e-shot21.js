@@ -10,7 +10,7 @@ if(JSON.stringify(ids)!==JSON.stringify(want)) errs.push('panes '+JSON.stringify
 if(await p.$eval('header.top',h=>getComputedStyle(h).position)!=='sticky') errs.push('header not sticky');
 if(!/Multiple inflows/.test(await p.textContent('#tab-example'))) errs.push('tab name');
 const names=await p.$$eval('#storynav .storylink',x=>x.map(b=>b.textContent));
-if(names.join('|')!=='Polytope|Flows|Simplices|Framing|Interior|Adjacency|Order|Objects') errs.push('strip '+names.join('|'));
+if(names.join('|')!=='Welcome|Polytope|Faces|Framing|Triangulation|Adjacency|Weak Order|Combinatorics') errs.push('strip '+names.join('|'));
 const visible=async()=>p.$$eval('#overview > section',s=>s.filter(x=>getComputedStyle(x).visibility==='visible'&&x.offsetHeight>0).map(x=>x.id));
 const fields=await p.$$eval('#overview > section',s=>s.map(x=>getComputedStyle(x).backgroundColor));
 for(let i=1;i<fields.length;i++) if(fields[i]===fields[i-1]) errs.push('same colour on neighbours '+i);

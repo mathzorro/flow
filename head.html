@@ -353,7 +353,7 @@ svg.minih line.hlhit:hover, svg.minih line.hlhit:focus { stroke: rgba(18,144,142
 .cshadow { fill: #7fd1cd; fill-opacity: .75; }
 .chair { stroke: #12908e; stroke-width: .9; stroke-opacity: .8; }
 .cpoint.sphere { stroke: #0a5553; stroke-width: .6; }
-#ov-flows .routechips.teal { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px; }
+#ov-flows .routechips.teal { display: grid; grid-template-columns: repeat(4, max-content); gap: 8px; }
 .pf-e { fill: none; stroke: #8a96a3; stroke-width: 1.1; }
 .pf-v { fill: var(--ink); }
 .pf-w { font: 600 10px var(--mono); fill: var(--ink); }
@@ -391,7 +391,7 @@ table.dict.adj { font-size: 12px; } table.dict.adj td, table.dict.adj th { white
 :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .graphwrap, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .cubebox, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .ovinfo, :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .ghost:not(.on), :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] .animbox { background: transparent !important; }
 :is(#overview, #setup, #explore).cf .ovcol.tri[class*="fr-"] { background: color-mix(in srgb, var(--fr) 7%, #ffffff); }
 #ov-flows .routechips.teal { justify-content: center; justify-self: center; align-self: center; margin: 0 auto; }
-#ov-flows .routechips.teal .rchip, #overview .spchips .rchip { padding: 8px 14px; gap: 4px; }
+#ov-flows .routechips.teal .rchip { padding: 8px 14px; gap: 4px; }
 :is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+1) { --field: #6c809a; } /* Slate Grey, continues the header */
 :is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+2) { --field: #d7ceb2; --on: #222222; --onsoft: rgba(34,34,34,.82); } /* Sand Dune */
 :is(#overview, #setup, #explore).cf > section.card:nth-of-type(5n+3) { --field: #3b1c32; } /* Midnight Violet */
@@ -588,30 +588,6 @@ body.cfpage main { padding-bottom: 0; }
 #ov-adjacent .exrow { flex-wrap: nowrap; }
 .hsright { display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(var(--hdr, 80px) + 16px); }
 .hsright .hsside { position: static; }
-/* Flows and Simplices share a right-hand block (cube and route buttons) that stays still when one pane hands over to the other */
-#overview .leadtext { min-height: 104px; display: flex; flex-direction: column; gap: 10px; }
-#overview.cf .leadtext .intro, #overview.cf .leadtext p { color: var(--onsoft); font-size: 17px; line-height: 1.5; margin: 0; max-width: none; }
-#overview.cf .keepfoot .hint, #overview.cf .keepfoot .chk { color: var(--on); }
-#overview .pairrow { display: flex; gap: 20px; align-items: flex-start; }
-#overview .pairrow > .grow { flex: 1 1 0; min-width: 0; }
-#overview .keepcol { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
-#overview .keepfig { display: flex; gap: 10px; align-items: flex-start; }
-#overview .keepfig .routechips { display: grid !important; grid-template-columns: repeat(2, max-content); gap: 8px; margin: 0 !important; justify-content: start !important; }
-#overview .keepfoot { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
-#overview .ghostslot { visibility: hidden; }
-#overview .spleft { gap: 12px; } #overview .spleft .verdict { font-size: 16px; line-height: 1.45; }
-#overview .spstack { align-self: flex-start; }
-#overview .spchips .rchip.clash { border-color: #d1495b !important; background: #fdecee !important; }
-#overview .spchips .rchip.on:not(.clash) { border-color: #12908e; background: #e0f3f2; }
-.verdict.nudge { box-shadow: inset 6px 0 0 #e3b000 !important; }
-svg.cube .cvhit { fill: transparent; stroke: none; cursor: pointer; pointer-events: all; }
-svg.cube .cseg.hull { stroke-width: 3; }
-#overview.story > section.card.softleaving .fadeable, #overview.story > section.card.softleaving > h2, #overview.story > section.card.softleaving .cpoint, #overview.story > section.card.softleaving .cshadow, #overview.story > section.card.softleaving .chair, #overview.story > section.card.softleaving .playbtn, #overview.story > section.card.softleaving .caxis { opacity: 0; transition: opacity .3s ease-in; }
-#overview.story > section.card.cur.softin { animation: bgshift .7s ease both; }
-#overview.story > section.card.softin .fadeable, #overview.story > section.card.softin > h2, #overview.story > section.card.softin .cface, #overview.story > section.card.softin .cseg.hull { animation: fadein .55s .15s ease-out both; }
-@keyframes bgshift { from { background-color: var(--fromfield); box-shadow: 0 0 0 100vmax var(--fromfield); } }
-@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 1100px) { #overview .pairrow { flex-wrap: wrap; } #overview .keepcol { flex: 1 1 100%; } }
 </style>
 </head>
 <body>
