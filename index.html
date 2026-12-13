@@ -597,6 +597,30 @@ body.cfpage main { padding-bottom: 0; }
 #ov-framing .pairchips { display: grid !important; grid-template-columns: repeat(4, max-content); gap: 8px; justify-content: center; }
 #overview.cf .twhint .trytag { display: inline-block; background: #d7ceb2; color: #222; font: 800 13px var(--gro); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; margin-right: 10px; vertical-align: 2px; }
 #overview.cf #ov-framing .twhint { font-weight: 600; }
+/* Multiple inflows: route matchings as tiny PS3 glyphs */
+.rmglyph { display: block; overflow: visible; }
+.rmglyph .rmg-bg { fill: none; stroke: #c9c3b4; stroke-width: 1.1; }
+.rmglyph .rmg-on { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rmglyph .rmg-v { fill: #555; }
+.routechips.rmchips { display: grid; grid-template-columns: repeat(7, max-content); gap: 6px; justify-content: center; margin: 6px auto 0; }
+.routechips.rmchips .rchip { padding: 4px 6px 3px; gap: 0; }
+.routechips.rmchips .rchip .mono { font-size: 12px; }
+.routechips.rmchips .rchip.on { border-color: #222; background: #fff; box-shadow: inset 0 0 0 2px #222; }
+.routechips.rmchips .rchip.bad { border-color: #d1495b; box-shadow: inset 0 0 0 2px #d1495b; }
+@media (max-width: 760px) { .routechips.rmchips { grid-template-columns: repeat(4, max-content); } }
+.conflring { fill: none; stroke: #d1495b; stroke-width: 3; stroke-dasharray: 4 3; }
+#overview.cf > section#ps-graph { --field: #6c809a; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ps-faces { --field: #d7ceb2; --on: #222222; --onsoft: rgba(34,34,34,.82); }
+#overview.cf > section#ps-faces .twhint .trytag { background: #222; color: #d7ceb2; }
+#overview.cf > section#ps-faces .twstatus.done { color: #24515c; }
+#overview.cf > section#ps-faces .twstatus.bad { color: #a3262a; }
+#ps-faces .fcwhy { margin: 4px 0 6px; min-height: 2.6em; font-size: 15px; }
+#ps-faces .fcex { justify-content: center; gap: 8px; margin-top: 10px; }
+#ps-faces .rmstack { display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 8px; justify-content: center; }
+#ps-faces .rmpick .mono { font-size: 13px; }
+#ps-faces .graphwrap svg { max-height: 190px; }
+#ps-faces .rmpick { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 8px; padding: 4px 8px; border: 1px solid #b9b09a; }
+#ps-faces .rmpick.bad { border-color: #d1495b; box-shadow: inset 0 0 0 1px #d1495b; }
 </style>
 </head>
 <body>
@@ -3285,7 +3309,7 @@ body.cfpage main { padding-bottom: 0; }
   function drawPoly(o) {
     // rotation and pull-apart are both centered at the centroid of the polytope (the mean of the 16 equal-volume simplices)
     var P = psState(), S = o.size || 320, sc = S * (o.scale || 0.22), cx = S / 2, cy = S / 2 + 4, C0 = psCentroid(), STR = [1, 1, 1];
-    var faces = [], tets = o.tets || [], cellCen = {}, polyC = C0, e = P.explode || 0;
+    var faces = [], tets = o.tets || [], cellCen = {}, polyC = C0, e = o.noExplode ? 0 : (P.explode || 0);
     var byCell = {}; tets.forEach(function (T) { (byCell[T.cell] = byCell[T.cell] || []).push(T); });
     Object.keys(byCell).forEach(function (c) { cellCen[c] = cen(byCell[c].map(function (T) { return cen(T.verts); })); });
     function offOf(T) {
@@ -3420,6 +3444,77 @@ body.cfpage main { padding-bottom: 0; }
     f[0] = Math.max(0, Math.min(1, f[0])); f[1] = Math.max(0, Math.min(2 - f[0], f[1])); f[2] = Math.max(0, Math.min(3 - f[0] - f[1], f[2])); return f;
   }
 
+  // ---- route matchings on PS3: a lattice point is an integer flow, which is a route matching (one route per inflow)
+  function psRmByKey(Dm) {
+    if (!Dm.rmByKey) { Dm.rmByKey = {}; Dm.pt.forEach(function (p, i) { Dm.rmByKey[key3(p)] = i; }); }
+    return Dm.rmByKey;
+  }
+  function psRoutesOf(Dm, key) { var i = psRmByKey(Dm)[key]; return Dm.r.rms[i]; } // route ids, one per inflow, in the order x1, x2, x3
+  // a tiny PS3: vertices 0..3 on a line, the path below and the arcs (v, 3) above; each route in its inflow colour
+  function rmGlyph(Dm, key, opts) {
+    opts = opts || {};
+    var r = Dm.r, ids = psRoutesOf(Dm, key), st = opts.step || 18, W = 3 * st + 22, H = opts.h || 34, y0 = H - 8, x0 = 9;
+    function vx(v) { return x0 + v * st; }
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W * (opts.scale || 1), height: H * (opts.scale || 1), 'class': 'rmglyph', 'aria-hidden': 'true' });
+    var hArc = [0, 1, 2].map(function (v) { return (H - 12) * (3 - v) / 3; });
+    function arcD(v, off) { var a = vx(v), b = vx(3); return 'M' + a + ' ' + (y0 + off) + ' Q' + ((a + b) / 2) + ' ' + (y0 + off - 2 * hArc[v]) + ' ' + b + ' ' + (y0 + off); }
+    // the graph in grey
+    for (var v = 1; v <= 3; v++) svg.appendChild(sv('path', { d: 'M' + vx(v - 1) + ' ' + y0 + ' L' + vx(v) + ' ' + y0, 'class': 'rmg-bg' }));
+    for (v = 0; v < 3; v++) svg.appendChild(sv('path', { d: arcD(v, 0), 'class': 'rmg-bg' }));
+    // each route: its inflow stub, the path edges it uses, then its arc (or the last path edge) and the outflow
+    ids.forEach(function (rid, i) {
+      var R = r.routes[rid], off = (i - 1) * 2.4, d = '', v = R.v0, col = PS_X[R.x];
+      d = 'M' + (vx(v) - 6) + ' ' + (y0 + off + 6) + ' L' + vx(v) + ' ' + (y0 + off);
+      R.items.forEach(function (e) {
+        if (e[0] === 'c') { var w = +e.slice(1); d += ' L' + vx(w) + ' ' + (y0 + off); }
+        else if (e[0] === 'u') { var u = +e.slice(1); d += ' ' + arcD(u, off).replace(/^M[^Q]*/, ''); }
+      });
+      d += ' L' + (vx(3) + 8) + ' ' + (y0 + off);
+      svg.appendChild(sv('path', { d: d, 'class': 'rmg-on', stroke: col }));
+    });
+    for (v = 0; v <= 3; v++) svg.appendChild(sv('circle', { cx: vx(v), cy: y0, r: 1.7, 'class': 'rmg-v' }));
+    return svg;
+  }
+  // routes drawn side by side along the edges of a drawn PS3 graph: list = [{rid, color, dash}]
+  function psRouteLanes(svg, r, list, ring) {
+    var old = svg.querySelector('g.fov'); if (old) old.remove();
+    var g = sv('g', { 'class': 'fov' }), use = {}, order = [];
+    list.forEach(function (L, j) { r.routes[L.rid].items.forEach(function (e) { if (!use[e]) { use[e] = []; order.push(e); } use[e].push(j); }); });
+    var W2 = 4.5, SP = 6;
+    order.forEach(function (e) {
+      var src = svg.querySelector('path.edge[data-edge="' + e + '"]'); if (!src) return;
+      var len = src.getTotalLength(), N = 40, pts = [];
+      for (var i = 0; i <= N; i++) { var q = src.getPointAtLength(len * i / N); pts.push([q.x, q.y]); }
+      var on = use[e], m2 = on.length;
+      on.forEach(function (j, jj) {
+        var off = ((m2 - 1) / 2 - jj) * SP, d = '';
+        pts.forEach(function (P2, i2) {
+          var A2 = pts[Math.max(0, i2 - 1)], B2 = pts[Math.min(N, i2 + 1)], dx = B2[0] - A2[0], dy = B2[1] - A2[1], L2 = Math.hypot(dx, dy) || 1;
+          d += (i2 ? ' L' : 'M') + (P2[0] + dy / L2 * off).toFixed(1) + ' ' + (P2[1] - dx / L2 * off).toFixed(1);
+        });
+        var p = sv('path', { d: d, 'class': 'proute pk', stroke: list[j].color, 'stroke-width': W2 });
+        if (list[j].dash) p.setAttribute('stroke-dasharray', '7 4');
+        g.appendChild(p);
+      });
+    });
+    [].concat(ring == null ? [] : ring).forEach(function (w) { var vc = svg.querySelectorAll('circle.vertex')[w]; if (vc) g.appendChild(sv('circle', { cx: vc.getAttribute('cx'), cy: vc.getAttribute('cy'), r: 19, 'class': 'conflring' })); });
+    var layers = svg.querySelectorAll(':scope > g'); svg.insertBefore(g, layers[1] || null);
+  }
+  // why two route matchings (lattice keys a, b) are not coherent: a route conflict, an inflow conflict, or null
+  function psConflict(Dm, a, b) {
+    var r = Dm.r, A = psRoutesOf(Dm, a), B = psRoutesOf(Dm, b), i, j;
+    for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) {
+      if (A[i] === B[j]) continue;
+      var c = r.compareAt(A[i], B[j]).filter(function (c2) { return c2.pre * c2.suf < 0; });
+      if (c.length) return { type: 'route', a: a, b: b, i: i, j: j, w: c[0].w, ws: c.map(function (c2) { return c2.w; }), ra: A[i], rb: B[j] };
+    }
+    var lo = -1, hi = -1;
+    for (i = 0; i < 3; i++) { var d = r.routes[A[i]].rank - r.routes[B[i]].rank; if (d < 0 && lo < 0) lo = i; if (d > 0 && hi < 0) hi = i; }
+    if (lo >= 0 && hi >= 0) return { type: 'inflow', a: a, b: b, i: lo, j: hi };
+    return null;
+  }
+  function ptStr(k) { return '(' + k.split('').join(', ') + ')'; }
+
   function renderPSOverview(root) {
     var D = psData(), P = psState();
     psRedrawers = [];
@@ -3435,7 +3530,7 @@ body.cfpage main { padding-bottom: 0; }
       var a = 0.5 + 0.4 * Math.sin(0.359375 * t), b = (2 - a) * (0.5 + 0.4 * Math.sin(0.484375 * t + 1.1)), c = (3 - a - b) * (0.5 + 0.4 * Math.sin(0.265625 * t + 2.3));
       return [a, b, c];
     }, function () { redrawA(); }, function () { return state.stage === 'overview' && state.ovPage === 'ps'; });
-    var chips = el('div', { 'class': 'row wrap routechips', role: 'group', 'aria-label': 'The 14 integer flows' });
+    var chips = el('div', { 'class': 'routechips rmchips', role: 'group', 'aria-label': 'The 14 route matchings' });
     var sliders = [0, 1, 2].map(function (k) {
       return el('input', { type: 'range', min: '0', max: String((k + 1) * 100), step: '1', id: 'ps-f' + (k + 1), 'aria-label': 'Flow on t' + (k + 1),
         oninput: function (ev) { anim.pause(); P.f[k] = +ev.target.value / 100; psClamp(P.f); redrawA(); } });
@@ -3444,7 +3539,9 @@ body.cfpage main { padding-bottom: 0; }
     function redrawA() {
       var exact = isInt(), k = exact ? P.f.map(Math.round).join('') : null;
       polyA.textContent = ''; polyA.appendChild(drawPoly({ size: 360, point: P.f, points: lattice, hot: k ? [k] : [], label: 'The Pitman–Stanley polytope F(1,1,1,−3)' }));
-      psFlowOverlay(gA, P.f, exact, D.planar);
+      // an integer flow is a route matching: draw its three routes; otherwise the mixed streams
+      if (exact) psRouteLanes(gA, rP, psRoutesOf(D.planar, k).map(function (rid) { return { rid: rid, color: PS_X[rP.routes[rid].x] }; }));
+      else psFlowOverlay(gA, P.f, exact, D.planar);
       var c1 = 1 - P.f[0], c2 = c1 + 1 - P.f[1], c3 = c2 + 1 - P.f[2];
       fvals.textContent = 'φ(t₁, t₂, t₃) = (' + P.f.map(function (x) { return x.toFixed(2); }).join(', ') + ')   ·   φ(s₀, s₁, s₂) = (' + [c1, c2, c3].map(function (x) { return x.toFixed(2); }).join(', ') + ')' + (exact ? '   ·   an integer flow' + (PS_VERTS.indexOf(k) >= 0 ? ', and a vertex' : '') : '');
       chips.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === k); });
@@ -3453,20 +3550,110 @@ body.cfpage main { padding-bottom: 0; }
     lattice.forEach(function (p) {
       var k = key3(p), vert = PS_VERTS.indexOf(k) >= 0;
       chips.appendChild(el('button', { type: 'button', 'class': 'rchip' + (vert ? ' vert' : ''), 'data-k': k, title: vert ? 'a vertex of the polytope' : 'an integer flow inside a face',
-        onclick: function () { anim.pause(); P.f = p.slice(); redrawA(); } }, [el('span', { 'class': 'mono', text: '(' + p.join(', ') + ')' }), el('span', { 'class': 'hint', text: vert ? 'vertex' : ' ' })]));
+        onclick: function () { anim.pause(); P.f = p.slice(); redrawA(); } }, [rmGlyph(D.planar, k), el('span', { 'class': 'mono', text: '(' + p.join(', ') + ')' })]));
     });
     psRedrawers.push(redrawA);
     root.appendChild(section('The Pitman–Stanley graph PS₃', null, [
       el('p', { 'class': 'intro', text: 'PS₃ has the path 0 → 1 → 2 → 3 and an arc from each of 0, 1, 2 straight to 3. Send one unit of flow in at each of 0, 1 and 2 and take all three out at 3: the netflow is a = (1, 1, 1, −3). A flow is determined by the amounts φ(t₁), φ(t₂), φ(t₃) on the three arcs, and the path can carry what is left exactly when φ(t₁) ≤ 1, φ(t₁) + φ(t₂) ≤ 2 and φ(t₁) + φ(t₂) + φ(t₃) ≤ 3. This is the Pitman–Stanley polytope.' }),
       el('div', { 'class': 'ovrow' }, [
         el('div', { 'class': 'ovcol grow' }, [el('div', { 'class': 'graphwrap' }, [gA]), el('div', { 'class': 'sliders' }, sliders.map(function (inp, k) { return el('label', { 'class': 'sl' }, [el('span', { 'class': 'mono', text: 'φ(t' + sub(k + 1) + ')' }), inp]); })), fvals,
-          el('p', { 'class': 'hint', text: 'x₁ is blue, x₂ red and x₃ yellow. The flow mixes at each vertex, and both edges leaving a vertex carry the same mix: t₁ and s₀ are blue, t₂ and s₁ blend the blue arriving on s₀ with the red of x₂, and t₃ and s₂ blend that with the yellow of x₃. Colors mix like paint (blue and red make purple). Hover a stream for the numbers.' })]),
+          el('p', { 'class': 'hint', text: 'x₁ is blue, x₂ red and x₃ yellow. The flow mixes at each vertex, and both edges leaving a vertex carry the same mix: t₁ and s₀ are blue, t₂ and s₁ blend the blue arriving on s₀ with the red of x₂, and t₃ and s₂ blend that with the yellow of x₃. Colors mix like paint (blue and red make purple). At an integer flow the colours come apart into the three routes of a route matching. Hover a stream for the numbers.' })]),
         el('div', { 'class': 'ovcol' }, [el('div', { 'class': 'animbox' }, [polyA, anim.button]), el('p', { 'class': 'hint', text: 'Drag to turn it. Dashed edges are behind.' })])]),
-      el('p', { 'class': 'intro', text: 'It has 8 vertices and 14 integer flows. Every simplex in the triangulations below has its 4 corners among these 14 points. Click one to move the flow there.' }),
+      el('p', { 'class': 'intro' }, ['It has 8 vertices and 14 integer flows. An integer flow sends each unit of flow along a single route, so it is a ', el('b', { text: 'route matching' }), ': one route for each inflow, no two of which cross. Each button shows a route matching in the inflow colours, with its integer flow, in the planar framing (another framing can split the same flow into different routes). Click one to move the flow there and see its three routes on the graph.']),
       chips
     ], 'ps-graph'));
     redrawA();
     anim.run();
+
+    // ---- card: faces. Pick route matchings; their convex hull is drawn, and the status line says clique or names the conflict
+    if (!P.fc) P.fc = { mode: 'planar', pick: [] };
+    var FC = P.fc, fcGraph = el('div', { 'class': 'graphwrap' }), fcPoly = el('div', { 'class': 'cubebox' }), fcStack = el('div', { 'class': 'rmstack', id: 'ps-fc-stack' });
+    var fcStatus = el('span', { 'class': 'twstatus', id: 'ps-fc-status' }), fcWhy = el('p', { 'class': 'fcwhy', id: 'ps-fc-why' });
+    var fcChips = el('div', { 'class': 'routechips rmchips', role: 'group', 'aria-label': 'Pick route matchings' });
+    var fcSeg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Framing' });
+    var fcEx = el('div', { 'class': 'row wrap fcex' });
+    function fcExamples(mode) {
+      var Dm = D[mode], keys = lattice.map(key3), out = {}, o = Dm.r.objs[Math.floor(Dm.r.objs.length / 2)];
+      out.clique = o.rmIds.map(function (i) { return key3(Dm.pt[i]); });
+      for (var a = 0; a < keys.length; a++) for (var b = a + 1; b < keys.length; b++) {
+        var c = psConflict(Dm, keys[a], keys[b]);
+        if (c && !out[c.type]) out[c.type] = [keys[a], keys[b]];
+      }
+      return out;
+    }
+    function fcFirstConflict(Dm) {
+      for (var a = 0; a < FC.pick.length; a++) for (var b = a + 1; b < FC.pick.length; b++) { var c = psConflict(Dm, FC.pick[a], FC.pick[b]); if (c) return c; }
+      return null;
+    }
+    function xs(i) { return 'x' + sub(i + 1); }
+    function redrawFc() {
+      var Dm = D[FC.mode], r = Dm.r, conf = fcFirstConflict(Dm), n = FC.pick.length;
+      fcSeg.textContent = '';
+      [['planar', 'Planar framing'], ['length', 'Length framing']].forEach(function (m) {
+        fcSeg.appendChild(btn(m[1], function () { FC.mode = m[0]; redrawFc(); }, FC.mode === m[0]));
+      });
+      fcSeg.querySelectorAll('button').forEach(function (b, i) { b.id = 'ps-fc-' + (i ? 'length' : 'planar'); });
+      // the framed graph, with the routes that matter drawn on it
+      fcGraph.textContent = '';
+      var g = drawGraph(Dm.s, null, { xpalette: PS_X }); g.removeAttribute('height'); g.setAttribute('width', '100%'); fcGraph.appendChild(g);
+      var lanes = [], ring = null;
+      if (conf && conf.type === 'route') { lanes = [{ rid: conf.ra, color: PS_X[r.routes[conf.ra].x] }, { rid: conf.rb, color: PS_X[r.routes[conf.rb].x], dash: true }]; ring = conf.ws; }
+      else if (conf) { var A = psRoutesOf(Dm, conf.a), B = psRoutesOf(Dm, conf.b); [conf.i, conf.j].forEach(function (i) { lanes.push({ rid: A[i], color: PS_X[r.routes[A[i]].x] }); lanes.push({ rid: B[i], color: PS_X[r.routes[B[i]].x], dash: true }); }); }
+      else if (n) lanes = psRoutesOf(Dm, FC.pick[n - 1]).map(function (rid) { return { rid: rid, color: PS_X[r.routes[rid].x] }; });
+      if (lanes.length) psRouteLanes(g, r, lanes, ring);
+      // status and the reason
+      fcStatus.className = 'twstatus' + (conf ? ' bad' : n === 4 ? ' done' : '');
+      fcStatus.textContent = conf ? (conf.type === 'route' ? 'Route conflict' : 'Inflow conflict') : n === 4 ? 'You found a clique!' : (4 - n) + ' to go.';
+      fcWhy.textContent = '';
+      if (conf && conf.type === 'route') fcWhy.append('The ', el('b', { text: xs(conf.i) }), '-route of ', el('b', { 'class': 'mono', text: ptStr(conf.a) }), ' (solid) and the ', el('b', { text: xs(conf.j) }), '-route of ', el('b', { 'class': 'mono', text: ptStr(conf.b) }), ' (dashed) ' + (conf.ws.length > 1 ? 'share the path from vertex ' + conf.ws[0] + ' to vertex ' + conf.ws[conf.ws.length - 1] + ' and cross there.' : 'cross at vertex ' + conf.w + '.'));
+      else if (conf) fcWhy.append('At ', el('b', { text: xs(conf.i) }), ' the route of ', el('b', { 'class': 'mono', text: ptStr(conf.a) }), ' (solid) is lower than the route of ', el('b', { 'class': 'mono', text: ptStr(conf.b) }), ' (dashed), but at ', el('b', { text: xs(conf.j) }), ' it is higher. No two routes cross, yet the two inflows disagree on the order.');
+      else if (n === 4) fcWhy.append('Every two of these route matchings are coherent, so their convex hull is a simplex of the ' + FC.mode + ' triangulation.');
+      else if (n) fcWhy.append('So far every two picks are coherent. The graph shows the routes of your last pick.');
+      else fcWhy.append('Click the route matchings below, or try an example.');
+      // chips
+      fcChips.querySelectorAll('button').forEach(function (b) {
+        var k = b.getAttribute('data-k'), on = FC.pick.indexOf(k) >= 0, bad = conf && (k === conf.a || k === conf.b);
+        b.classList.toggle('on', on); b.classList.toggle('bad', !!bad);
+        b.replaceChild(rmGlyph(Dm, k), b.firstChild); // the same integer flow splits into routes differently in each framing
+      });
+      // the picks, and their hull in the polytope
+      fcStack.textContent = '';
+      FC.pick.forEach(function (k) { fcStack.appendChild(el('div', { 'class': 'rmpick' + (conf && (k === conf.a || k === conf.b) ? ' bad' : '') }, [rmGlyph(Dm, k, { scale: 1.2 }), el('span', { 'class': 'mono', text: ptStr(k) })])); });
+      var pts = FC.pick.map(function (k) { return [+k[0], +k[1], +k[2]]; }), col = conf ? '#d1495b' : '#3b1c32', segs = [], faces = [], tets = [];
+      for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++) segs.push({ a: pts[a], b: pts[b], color: col });
+      if (n === 3) faces.push({ verts: pts, color: col });
+      if (n === 4) tets.push({ id: 'pick', cell: 'pick', color: col, verts: pts });
+      fcPoly.textContent = '';
+      fcPoly.appendChild(drawPoly({ size: 320, noExplode: true, view: 'simplices', tets: tets, segs: n === 4 ? [] : segs, faces: faces, points: lattice, hot: FC.pick.slice(), label: 'The picked route matchings in the polytope (drag to turn it)' }));
+      // examples for this framing
+      fcEx.textContent = ''; var ex = fcExamples(FC.mode);
+      fcEx.appendChild(el('span', { 'class': 'optlab', text: 'Examples' }));
+      [['clique', 'A clique'], ['route', 'A route conflict'], ['inflow', 'An inflow conflict']].forEach(function (E) {
+        var b2 = el('button', { type: 'button', 'class': 'ghost', id: 'ps-fc-ex-' + E[0], onclick: function () { FC.pick = ex[E[0]].slice(); redrawFc(); } }, [E[1]]);
+        if (!ex[E[0]]) b2.disabled = true;
+        fcEx.appendChild(b2);
+      });
+      fcEx.appendChild(el('button', { type: 'button', 'class': 'ghost', id: 'ps-fc-clear', onclick: function () { FC.pick = []; redrawFc(); } }, ['Clear']));
+    }
+    lattice.forEach(function (p) {
+      var k = key3(p);
+      fcChips.appendChild(el('button', { type: 'button', 'class': 'rchip', 'data-k': k, onclick: function () {
+        var i = FC.pick.indexOf(k);
+        if (i >= 0) FC.pick.splice(i, 1); else { FC.pick.push(k); if (FC.pick.length > 4) FC.pick.shift(); }
+        redrawFc();
+      } }, [rmGlyph(D.planar, k), el('span', { 'class': 'mono', text: ptStr(k) })]));
+    });
+    psRedrawers.push(redrawFc);
+    root.appendChild(section('Coherent route matchings define faces of the flow polytope.', null, [
+      el('p', { 'class': 'intro' }, ['A full-dimensional simplex has n+1 = 4 vertices, and now every vertex is a route matching. A collection of route matchings is a ', el('b', { text: 'clique' }), ' when every two of them are coherent. Two route matchings can fail in two ways: a ', el('b', { text: 'route conflict' }), ', when a route of one crosses a route of the other, or an ', el('b', { text: 'inflow conflict' }), ', when no routes cross but two inflows order them differently.']),
+      el('div', { 'class': 'twgrid' }, [
+        el('div', { 'class': 'ovcol' }, [el('div', { 'class': 'row wrap' }, [fcSeg]), fcGraph,
+          el('div', { 'class': 'twhead' }, [el('p', { 'class': 'hint twhint' }, [el('span', { 'class': 'trytag', text: 'Try it' }), 'Build a clique of four route matchings.']), fcStatus]),
+          fcWhy, fcChips, fcEx]),
+        el('div', { 'class': 'ovcol tight' }, [fcPoly, fcStack])
+      ])
+    ], 'ps-faces'));
+    redrawFc();
 
     // ---- card B
     var viewSeg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'What to show' }, [
@@ -3517,7 +3704,7 @@ body.cfpage main { padding-bottom: 0; }
       el('p', { 'class': 'intro', text: 'Every framed graph and netflow vector works the same way: permutation flows give a subdivision into cells, counted by the Kostant partition function, and permutation flow shuffles refine it to a triangulation, counted by the Lidskii formula. Orienting the flips gives the weak order on each.' }),
       el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-start-ps', onclick: function () { go('graph'); } }, ['Start: choose a graph →'])])
     ], 'ps-build'));
-    storyPager(root, 'ps', [['ps-graph', 'The graph'], ['ps-framings', 'Cells and simplices'], ['ps-build', 'Build your own']], ['Next: Build your own graph →', function () { go('graph'); }]);
+    storyPager(root, 'ps', [['ps-graph', 'Polytope'], ['ps-faces', 'Faces'], ['ps-framings', 'Cells and simplices'], ['ps-build', 'Build your own']], ['Next: Build your own graph →', function () { go('graph'); }]);
   }
   function layered(items, W, gapX, gapY, rankOf) {
     var rows = {}, maxR = 0, pos = {}, xOf = {}, byId = {}, memo = {};

@@ -597,6 +597,30 @@ body.cfpage main { padding-bottom: 0; }
 #ov-framing .pairchips { display: grid !important; grid-template-columns: repeat(4, max-content); gap: 8px; justify-content: center; }
 #overview.cf .twhint .trytag { display: inline-block; background: #d7ceb2; color: #222; font: 800 13px var(--gro); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; margin-right: 10px; vertical-align: 2px; }
 #overview.cf #ov-framing .twhint { font-weight: 600; }
+/* Multiple inflows: route matchings as tiny PS3 glyphs */
+.rmglyph { display: block; overflow: visible; }
+.rmglyph .rmg-bg { fill: none; stroke: #c9c3b4; stroke-width: 1.1; }
+.rmglyph .rmg-on { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rmglyph .rmg-v { fill: #555; }
+.routechips.rmchips { display: grid; grid-template-columns: repeat(7, max-content); gap: 6px; justify-content: center; margin: 6px auto 0; }
+.routechips.rmchips .rchip { padding: 4px 6px 3px; gap: 0; }
+.routechips.rmchips .rchip .mono { font-size: 12px; }
+.routechips.rmchips .rchip.on { border-color: #222; background: #fff; box-shadow: inset 0 0 0 2px #222; }
+.routechips.rmchips .rchip.bad { border-color: #d1495b; box-shadow: inset 0 0 0 2px #d1495b; }
+@media (max-width: 760px) { .routechips.rmchips { grid-template-columns: repeat(4, max-content); } }
+.conflring { fill: none; stroke: #d1495b; stroke-width: 3; stroke-dasharray: 4 3; }
+#overview.cf > section#ps-graph { --field: #6c809a; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ps-faces { --field: #d7ceb2; --on: #222222; --onsoft: rgba(34,34,34,.82); }
+#overview.cf > section#ps-faces .twhint .trytag { background: #222; color: #d7ceb2; }
+#overview.cf > section#ps-faces .twstatus.done { color: #24515c; }
+#overview.cf > section#ps-faces .twstatus.bad { color: #a3262a; }
+#ps-faces .fcwhy { margin: 4px 0 6px; min-height: 2.6em; font-size: 15px; }
+#ps-faces .fcex { justify-content: center; gap: 8px; margin-top: 10px; }
+#ps-faces .rmstack { display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 8px; justify-content: center; }
+#ps-faces .rmpick .mono { font-size: 13px; }
+#ps-faces .graphwrap svg { max-height: 190px; }
+#ps-faces .rmpick { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 8px; padding: 4px 8px; border: 1px solid #b9b09a; }
+#ps-faces .rmpick.bad { border-color: #d1495b; box-shadow: inset 0 0 0 1px #d1495b; }
 </style>
 </head>
 <body>

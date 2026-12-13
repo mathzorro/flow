@@ -34,9 +34,9 @@ if(bg!=='rgb(34, 34, 34)'||bb!=='rgb(215, 206, 178)') errs.push('bar colours '+b
 await p.click('#storynav .storylink[data-pane="ov-families"]');await p.waitForTimeout(350);
 await p.click('.storynext');await p.waitForTimeout(600);
 const n2=await p.$$eval('#storynav .storylink',x=>x.map(b=>b.textContent));
-if(n2.join('|')!=='The graph|Cells and simplices|Build your own') errs.push('ps strip '+n2.join('|'));
+if(n2.join('|')!=='Polytope|Faces|Cells and simplices|Build your own') errs.push('ps strip '+n2.join('|'));
 if((await visible()).join()!=='ps-graph') errs.push('ps start '+(await visible()));
-await p.click('.storynext');await p.click('.storynext');await p.waitForTimeout(600);
+for(let i=0;i<3;i++){await p.click('.storynext');await p.waitForTimeout(400);}
 if(!/Build your own graph/.test(await p.textContent('.storynext'))) errs.push('ps last next');
 await p.click('.storynext');await p.waitForTimeout(600);
 if(!(await p.isHidden('#storynav'))) errs.push('strip shown off the story pages');
