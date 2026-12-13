@@ -1530,6 +1530,12 @@
       twChips.querySelectorAll('button').forEach(function (b) {
         var key = b.getAttribute('data-bits'), on = ov.pick.indexOf(key) >= 0, cl = on ? [] : clashes(F, key);
         b.classList.toggle('on', on); b.classList.toggle('pk', on);
+        // a picture of the route, drawn in the current framing: a pair of edges is drawn crossed when it is twisted
+        var og = b.querySelector('svg.chipglyph'); if (og) og.remove();
+        var g2 = sv('svg', { viewBox: '0 0 48 22', width: 80, height: 37, 'class': 'chipglyph', 'aria-hidden': 'true' });
+        routeGlyph(g2, 4, 11, bitsOf(key), false, false, 13.3, 7, [false, !!ov.tw[1] !== !!ov.two[0], !!ov.tw[2] !== !!ov.two[1], !!ov.tw[3] !== !!ov.two[2]]);
+        g2.querySelectorAll('.rg-on').forEach(function (pth) { pth.style.stroke = on ? ov.pickColor[key] : '#3d4650'; });
+        b.appendChild(g2);
         b.style.borderColor = on ? ov.pickColor[key] : ''; b.style.color = on ? ov.pickColor[key] : ''; b.style.background = on ? '#fff' : ''; b.classList.toggle('blocked', cl.length > 0); b.disabled = cl.length > 0;
         if (cl.length) nBlocked++;
         b.title = cl.length ? 'crosses ' + cl.map(function (c) { return tripStr(bitsOf(c.other)) + ' at vertex ' + c.ws.join(' and '); }).join('; ') : on ? 'click to remove' : 'click to add';
@@ -1572,7 +1578,7 @@
       // two columns sized to come out about equal: everything you click on the left, the cube and the stack on the right
       el('div', { 'class': 'twgrid' }, [
         el('div', { 'class': 'ovcol' }, [twBtns, twGraph,
-          el('p', { 'class': 'hint', text: 'Build a collection of coherent routes based on your framing.' }), twChips, twVerdict]),
+          el('p', { 'class': 'hint twhint', text: 'Build a collection of coherent routes based on your framing.' }), twChips, twVerdict]),
         el('div', { 'class': 'ovcol tight' }, [twCube, twStack])
       ])
     ];
