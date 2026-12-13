@@ -621,6 +621,41 @@ body.cfpage main { padding-bottom: 0; }
 #ps-faces .graphwrap svg { max-height: 190px; }
 #ps-faces .rmpick { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 8px; padding: 4px 8px; border: 1px solid #b9b09a; }
 #ps-faces .rmpick.bad { border-color: #d1495b; box-shadow: inset 0 0 0 1px #d1495b; }
+/* Multiple inflows, round 2: triangulation, weak order, combinatorics */
+#overview.cf > section#ps-tri { --field: #3b1c32; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ps-weak { --field: #3a3f47; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ps-comb { --field: #8a6a2b; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ps-build { --field: #6c809a; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+.psclique { display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center; }
+.psclique .rmpick { display: flex; align-items: center; gap: 6px; background: #fff; color: #222; border-radius: 8px; padding: 3px 8px; border: 1px solid #b9b09a; }
+.psclique .rmpick .mono { font-size: 12.5px; }
+#ps-tri .psclique { flex-wrap: nowrap; }
+#ps-tri .psclique .rmpick { flex-direction: column; gap: 0; padding: 3px 6px; }
+.psinfo { min-height: 88px; }
+#ps-tri .graphwrap svg { max-height: 150px; }
+#ps-tri .ovcol.tri h3 { margin-bottom: 0; }
+.pshs { overflow-x: auto; display: flex; justify-content: center; }
+.pshsvg { max-width: 100%; height: auto; max-height: 600px; }
+.psedge { stroke: rgba(255,255,255,.75); stroke-width: 2.6; }
+.psedge.shuf { stroke-dasharray: 6 5; }
+.psnodeg .nback { fill: #fff; }
+.psnodeg .ntint { opacity: .35; }
+.psnodeg.on .nback { stroke: #fff; stroke-width: 6; }
+.psnode { overflow: visible; }
+.psnode .tv { font: 600 10px var(--mono); fill: var(--shuffle); } .psnode .tv.zero { opacity: .35; }
+.psnode .zl { font: 600 12px var(--mono); fill: #222; }
+.psnode .rmglyph.same .rmg-on { opacity: .45; }
+.pspair { display: flex; flex-direction: column; }
+.pspairbox { background: color-mix(in srgb, var(--sc) 30%, #ffffff); border: 2px solid var(--sc); padding: 6px; display: flex; justify-content: center; }
+.pscbsel { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.pscbsel .famchip { padding: 4px 0 4px 6px !important; min-width: 0; font-size: 13px; }
+.psmulti { border-collapse: collapse; }
+.psmulti th { font: 700 14px var(--mono); padding: 2px 8px; color: #555; }
+.psmulti td { padding: 2px 4px; border: 1px solid #ddd5c2; background: #fff; }
+.psvines { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sigbox { fill: #fff; stroke-width: 2; }
+.sigval { font: 700 11px var(--mono); fill: #222; }
+.psgrove { flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -3299,7 +3334,7 @@ body.cfpage main { padding-bottom: 0; }
     if (!state.psCentroid) { var t = psData().planar.tets; state.psCentroid = cen(t.map(function (T) { return cen(T.verts); })); }
     return state.psCentroid;
   }
-  function psState() { if (!state.ps) state.ps = { yaw: -0.5, pitch: 0.32, f: [0.5, 0.8, 0.9], explode: 0.3, view: 'cells', sel: { planar: null, length: null } }; return state.ps; }
+  function psState() { if (!state.ps) state.ps = { yaw: -0.5, pitch: 0.32, f: [0.5, 0.8, 0.9], explode: 0, view: 'simplices', sel: { planar: null, length: null } }; return state.ps; }
   var psRedrawers = [];
   function psRedraw() { psRedrawers.forEach(function (f) { f(); }); }
   function key3(p) { return p.join(''); }
@@ -3453,7 +3488,7 @@ body.cfpage main { padding-bottom: 0; }
   // a tiny PS3: vertices 0..3 on a line, the path below and the arcs (v, 3) above; each route in its inflow colour
   function rmGlyph(Dm, key, opts) {
     opts = opts || {};
-    var r = Dm.r, ids = psRoutesOf(Dm, key), st = opts.step || 18, W = 3 * st + 22, H = opts.h || 34, y0 = H - 8, x0 = 9;
+    var r = Dm.r, ids = opts.rids || psRoutesOf(Dm, key), st = opts.step || 18, W = 3 * st + 22, H = opts.h || 34, y0 = H - 8, x0 = 9;
     function vx(v) { return x0 + v * st; }
     var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W * (opts.scale || 1), height: H * (opts.scale || 1), 'class': 'rmglyph', 'aria-hidden': 'true' });
     var hArc = [0, 1, 2].map(function (v) { return (H - 12) * (3 - v) / 3; });
@@ -3462,15 +3497,15 @@ body.cfpage main { padding-bottom: 0; }
     for (var v = 1; v <= 3; v++) svg.appendChild(sv('path', { d: 'M' + vx(v - 1) + ' ' + y0 + ' L' + vx(v) + ' ' + y0, 'class': 'rmg-bg' }));
     for (v = 0; v < 3; v++) svg.appendChild(sv('path', { d: arcD(v, 0), 'class': 'rmg-bg' }));
     // each route: its inflow stub, the path edges it uses, then its arc (or the last path edge) and the outflow
-    ids.forEach(function (rid, i) {
-      var R = r.routes[rid], off = (i - 1) * 2.4, d = '', v = R.v0, col = PS_X[R.x];
+    ids.forEach(function (rid) {
+      var R = r.routes[rid], off = (+R.x.slice(1) - 2) * 2.4, d = '', v = R.v0, col = PS_X[R.x];
       d = 'M' + (vx(v) - 6) + ' ' + (y0 + off + 6) + ' L' + vx(v) + ' ' + (y0 + off);
       R.items.forEach(function (e) {
         if (e[0] === 'c') { var w = +e.slice(1); d += ' L' + vx(w) + ' ' + (y0 + off); }
         else if (e[0] === 'u') { var u = +e.slice(1); d += ' ' + arcD(u, off).replace(/^M[^Q]*/, ''); }
       });
       d += ' L' + (vx(3) + 8) + ' ' + (y0 + off);
-      svg.appendChild(sv('path', { d: d, 'class': 'rmg-on', stroke: col }));
+      svg.appendChild(sv('path', { d: d, 'class': 'rmg-on', stroke: col, 'data-rid': String(rid) }));
     });
     for (v = 0; v <= 3; v++) svg.appendChild(sv('circle', { cx: vx(v), cy: y0, r: 1.7, 'class': 'rmg-v' }));
     return svg;
@@ -3512,6 +3547,106 @@ body.cfpage main { padding-bottom: 0; }
     for (i = 0; i < 3; i++) { var d = r.routes[A[i]].rank - r.routes[B[i]].rank; if (d < 0 && lo < 0) lo = i; if (d > 0 && hi < 0) hi = i; }
     if (lo >= 0 && hi >= 0) return { type: 'inflow', a: a, b: b, i: lo, j: hi };
     return null;
+  }
+  // a clique's route matchings in standard form: P^0 < P^1 < ... (each inflow's routes weakly increase)
+  function psStd(Dm, o) {
+    var rt = Dm.r.routes;
+    function tot(i) { return Dm.r.rms[i].reduce(function (t, rid) { return t + rt[rid].rank; }, 0); }
+    return o.rmIds.slice().sort(function (a, b) { return tot(a) - tot(b); });
+  }
+  function psKeyOf(Dm, rmIdx) { return key3(Dm.pt[rmIdx]); }
+  function tName(l) { return l[0] === 'x' ? 'x' + sub(l.slice(1)) : 't' + sub(l); }
+  // the multiclique: rows x1..x3, columns M^0..M^k; entry = the route of P^i at x
+  function psMulti(Dm, o) { var std = psStd(Dm, o); return [0, 1, 2].map(function (i) { return std.map(function (rm) { return Dm.r.rms[rm][i]; }); }); }
+  // the content of a node in the weak order: an svg of size w x h
+  function psNodeSvg(Dm, o, kind, sc) {
+    sc = sc || 1;
+    var g, W, H;
+    if (kind === 'clique') {
+      W = 2 * 78 + 6; H = 2 * 34 + 4; g = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W * sc, height: H * sc, 'class': 'psnode' });
+      psStd(Dm, o).forEach(function (rm, i) { var gl = rmGlyph(Dm, psKeyOf(Dm, rm)); gl.setAttribute('x', (i % 2) * 82); gl.setAttribute('y', (1 - Math.floor(i / 2)) * 36); g.appendChild(gl); });
+    } else if (kind === 'multi') {
+      var M = psMulti(Dm, o), cw = 46, ch = 22; W = 4 * cw; H = 3 * ch;
+      g = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W * sc, height: H * sc, 'class': 'psnode' });
+      M.forEach(function (row, i) { row.forEach(function (rid, j) {
+        var gl = rmGlyph(Dm, null, { rids: [rid], h: 30 }); gl.setAttribute('x', j * cw); gl.setAttribute('y', (2 - i) * ch - 4); gl.setAttribute('width', cw - 2); gl.setAttribute('height', ch + 4);
+        if (j && Dm.r.routes[row[j - 1]] === Dm.r.routes[rid]) gl.classList.add('same');
+        g.appendChild(gl); }); });
+    } else {
+      W = o.zeta.length * 15 + 8; H = 34; g = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W * sc, height: H * sc, 'class': 'psnode pfs' });
+      o.zeta.forEach(function (l, i) {
+        var x = 11 + i * 15;
+        g.appendChild(sv('text', { x: x, y: 13, 'text-anchor': 'middle', 'class': 'tv' + (o.tau[i] ? '' : ' zero'), text: String(o.tau[i]) }));
+        g.appendChild(sv('text', { x: x, y: 29, 'text-anchor': 'middle', 'class': 'zl', style: l[0] === 'x' ? 'fill:' + darken(PS_X[l], 0.85) : null, text: letterText(l) }));
+      });
+    }
+    return { svg: g, w: W * sc, h: H * sc };
+  }
+  // why hi covers lo: the route matching exchanged, the conflict between the two, and the kind of flip
+  function psFlipReason(Dm, loId, hiId) {
+    var r = Dm.r, lo = r.objs[loId], hi = r.objs[hiId], cv = lo.up.filter(function (c) { return c.hi === hiId; })[0];
+    var out = lo.rmIds.filter(function (i) { return hi.rmIds.indexOf(i) < 0; })[0], inn = hi.rmIds.filter(function (i) { return lo.rmIds.indexOf(i) < 0; })[0];
+    var a = psKeyOf(Dm, out), b = psKeyOf(Dm, inn), cf = psConflict(Dm, a, b), parts = [];
+    parts.push(el('p', {}, ['The two simplices share three route matchings. The route matching ', el('b', { 'class': 'mono', text: ptStr(a) }), ' of the lower one is exchanged for ', el('b', { 'class': 'mono', text: ptStr(b) }), '. These two are not coherent: ',
+      cf ? (cf.type === 'route' ? 'their ' + 'x' + sub(cf.i + 1) + '- and x' + sub(cf.j + 1) + '-routes cross ' + (cf.ws.length > 1 ? 'between vertices ' + cf.ws[0] + ' and ' + cf.ws[cf.ws.length - 1] : 'at vertex ' + cf.w) + ' (a route conflict).'
+        : 'x' + sub(cf.i + 1) + ' and x' + sub(cf.j + 1) + ' order them differently (an inflow conflict).') : 'they conflict.']));
+    if (cv && cv.type === 'shuffle') {
+      var L = cv.info.letters, i = cv.info.i;
+      parts.push(el('p', {}, [el('b', { text: 'A shuffle flip. ' }), 'The permutation flow stays the same; only the shuffle changes. The splits ', el('b', { text: tName(L[0]) }), ' and ', el('b', { text: tName(L[1]) }), ' swap the values ' + i + ' and ' + (i + 1) + '. Both simplices lie in the same cell.']));
+    } else if (cv) {
+      var j = cv.ruleLetter || cv.info.letter;
+      parts.push(el('p', {}, [el('b', { text: 'A flow flip. ' }), 'The permutation flow changes by the raising operator R(' + tName(String(j)) + ') at vertex ' + cv.info.vertex + ': ', el('span', { 'class': 'mono', text: lo.zeta.map(letterText).join(' ') }), ' becomes ', el('span', { 'class': 'mono', text: hi.zeta.map(letterText).join(' ') }), ' on the outflow. The two simplices lie in neighbouring cells.']));
+    }
+    return parts;
+  }
+  function psThrough(o, key) { var out = []; (function rec(k) { var P = o.pre[k]; if (P.route >= 0) out.push(P.route); P.kids.forEach(rec); })(key); return ' ' + out.join(' ') + ' '; }
+  function sigBox(svg, x, y, val, col) {
+    svg.appendChild(sv('rect', { x: x - 8, y: y - 8, width: 16, height: 16, 'class': 'sigbox', stroke: col }));
+    svg.appendChild(sv('text', { x: x, y: y + 4.5, 'text-anchor': 'middle', 'class': 'sigval', text: String(val) }));
+  }
+  // the vineyard shuffle: one vine per inflow, read left to right; splits carry their shuffle value in a box
+  function psVineyard(Dm, o) {
+    var m = C.meta(Dm.s), wrap = el('div', { 'class': 'psvines' });
+    Dm.s.X.slice().reverse().forEach(function (X) {
+      var x = X.id, col = PS_X[x], keys = Object.keys(o.pre).filter(function (k) { return k.split(',')[0] === x; });
+      var leaves = keys.filter(function (k) { return o.pre[k].route >= 0; }).sort(function (A, B) { return Dm.r.routes[o.pre[A].route].rank - Dm.r.routes[o.pre[B].route].rank; });
+      var H = 26 + Math.max(1, leaves.length - 1) * 30 + 10, W = 330, yOf = {};
+      leaves.forEach(function (k, i) { yOf[k] = H - 18 - i * 30; });
+      function y(k) { if (yOf[k] != null) return yOf[k]; var P = o.pre[k], t = 0; P.kids.forEach(function (c) { t += y(c); }); return (yOf[k] = t / P.kids.length); }
+      function cx(k) { return 22 + (X.v + o.pre[k].items.length - 1) * 62; }
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'famsvg', role: 'img', 'aria-label': 'the vine of ' + x });
+      keys.forEach(function (k) { var P = o.pre[k]; if (!P.parent) return; var last = P.items[P.items.length - 1], x1 = cx(P.parent), x2 = cx(k), y1 = y(P.parent), y2 = y(k);
+        svg.appendChild(sv('path', { d: 'M' + x1 + ' ' + y1 + ' C' + (x1 + 30) + ' ' + y1 + ' ' + (x2 - 30) + ' ' + y2 + ' ' + x2 + ' ' + y2, 'class': 'famline', stroke: col, 'data-rids': psThrough(o, k) }));
+        svg.appendChild(sv('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 5, 'class': 'famedge', 'text-anchor': 'middle', text: lab(last, m) })); });
+      keys.forEach(function (k) { var P = o.pre[k];
+        if (P.isSplit) { sigBox(svg, cx(k), y(k), o.sigma[P.lam], col); svg.lastChild.previousSibling.setAttribute('data-rids', psThrough(o, k)); }
+        else svg.appendChild(sv('circle', { cx: cx(k), cy: y(k), r: 4, 'class': 'famnode', fill: col, 'data-rids': psThrough(o, k) }));
+        if (!P.parent) svg.appendChild(sv('text', { x: cx(k) - 8, y: y(k) + 4, 'text-anchor': 'end', 'class': 'famlam', style: 'fill:' + darken(col, 0.85), text: letterText(x) }));
+        if (P.route >= 0) svg.appendChild(sv('text', { x: cx(k) + 8, y: y(k) + 4, 'class': 'famedge', text: '→ ' + tName(P.lam) })); });
+      wrap.appendChild(svg);
+    });
+    return wrap;
+  }
+  // the grove shuffle: at each vertex a noncrossing bipartite forest from arriving prefixes to outgoing edges
+  function psGrove(Dm, o) {
+    var s = Dm.s, m = C.meta(s), wrap = el('div', { 'class': 'famgrove psgrove' });
+    for (var v = 0; v <= s.n; v++) {
+      var left = []; s.inOrd[v].forEach(function (it) { (o.entries[it] || []).forEach(function (en) { left.push(en.key); }); });
+      var right = s.outOrd[v], rows = Math.max(left.length, right.length), H = 22 + rows * 24, W = 190;
+      var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'famsvg', role: 'img', 'aria-label': 'the forest at vertex ' + v });
+      var ly = function (i, N) { return H - 14 - (i + (rows - N) / 2) * 24; };
+      left.forEach(function (k, i) { right.forEach(function (e, j) { var ck = k + ',' + e; if (!o.pre[ck]) return;
+        var col = PS_X[k.split(',')[0]], y1 = ly(i, left.length), y2 = ly(j, right.length);
+        svg.appendChild(sv('line', { x1: 104, y1: y1, x2: 160, y2: y2, 'class': 'famline', stroke: col, 'data-rids': psThrough(o, ck) }));
+        if (o.pre[ck].isSplit) sigBox(svg, 132, (y1 + y2) / 2, o.sigma[o.pre[ck].lam], col); }); });
+      left.forEach(function (k, i) { var P = o.pre[k], col = PS_X[k.split(',')[0]];
+        svg.appendChild(sv('circle', { cx: 104, cy: ly(i, left.length), r: 3.5, 'class': 'famnode', fill: col, 'data-rids': psThrough(o, k) }));
+        svg.appendChild(sv('text', { x: 98, y: ly(i, left.length) + 4, 'text-anchor': 'end', 'class': 'famedge', text: P.items.map(function (it) { return lab(it, m); }).join('') })); });
+      right.forEach(function (e, j) { svg.appendChild(sv('circle', { cx: 160, cy: ly(j, right.length), r: 3.5, 'class': 'famnode', fill: '#3d4650' }));
+        svg.appendChild(sv('text', { x: 166, y: ly(j, right.length) + 4, 'class': 'famedge', text: lab(e, m) })); });
+      wrap.appendChild(el('div', { 'class': 'famgv' }, [el('div', { 'class': 'hint', text: 'γ' + sub(v) + ' at vertex ' + v }), svg]));
+    }
+    return wrap;
   }
   function ptStr(k) { return '(' + k.split('').join(', ') + ')'; }
 
@@ -3655,56 +3790,157 @@ body.cfpage main { padding-bottom: 0; }
     ], 'ps-faces'));
     redrawFc();
 
-    // ---- card B
+    // ---- Triangulation: two framings side by side; cells (permutation flows) or simplices (cliques)
     var viewSeg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'What to show' }, [
-      btn('Cells: permutation flows', function () { P.view = 'cells'; P.sel = { planar: null, length: null }; renderOverview(); }, P.view === 'cells'),
-      btn('Simplices: permutation flow shuffles', function () { P.view = 'simplices'; P.sel = { planar: null, length: null }; renderOverview(); }, P.view === 'simplices')]);
+      btn('Simplices', function () { P.view = 'simplices'; P.sel = { planar: null, length: null }; renderOverview(); }, P.view === 'simplices'),
+      btn('Cells', function () { P.view = 'cells'; P.sel = { planar: null, length: null }; renderOverview(); }, P.view === 'cells')]);
+    viewSeg.firstChild.id = 'ps-view-simplices'; viewSeg.lastChild.id = 'ps-view-cells';
     var explode = el('input', { type: 'range', min: '0', max: '100', value: String(Math.round(P.explode * 100)), id: 'ps-explode', 'aria-label': 'Pull apart', oninput: function (ev) { P.explode = +ev.target.value / 100; psRedraw(); } });
     function column(mode) {
       var Dm = D[mode], s = Dm.s, r = Dm.r, col = el('div', { 'class': 'ovcol tri fr-' + mode });
-      var graphBox = el('div', { 'class': 'graphwrap small' }), polyBox = el('div', { 'class': 'cubebox' }), hasseBox = el('div', { 'class': 'minihasse' }), info = el('div', { 'class': 'ovinfo' });
+      var graphBox = el('div', { 'class': 'graphwrap small' }), polyBox = el('div', { 'class': 'cubebox' }), info = el('div', { 'class': 'ovinfo psinfo', id: 'ps-info-' + mode });
       function pick(kind, id) { P.sel[mode] = P.sel[mode] && P.sel[mode].kind === kind && P.sel[mode].id === id ? null : { kind: kind, id: id }; redraw(); }
       function redraw() {
         var sel = P.sel[mode], cells = P.view === 'cells';
         var selCell = sel && sel.kind === 'cell' ? sel.id : null, selTet = sel && sel.kind === 'tet' ? sel.id : null;
         var o = selTet != null ? r.objs[selTet] : selCell != null ? r.objs[r.classes[selCell].rep] : null;
         graphBox.textContent = '';
-        var g = drawGraph(s, o, { xpalette: PS_X, shuffled: !cells }); g.removeAttribute('height'); g.setAttribute('width', '100%'); graphBox.appendChild(g);
-        var hot = []; if (o && !cells) hot = o.rmIds.map(function (rm) { return key3(Dm.pt[rm]); });
+        var g = drawGraph(s, cells ? o : null, { xpalette: PS_X }); g.removeAttribute('height'); g.setAttribute('width', '100%'); g.style.height = cells && o ? '170px' : '120px'; graphBox.appendChild(g);
+        var std = o && !cells ? psStd(Dm, o) : [], hot = std.map(function (rm) { return psKeyOf(Dm, rm); });
         polyBox.textContent = '';
-        polyBox.appendChild(drawPoly({ size: 340, scale: 0.18, tets: Dm.tets, dual: P.dual ? Dm.dual : null, view: P.view, selTet: selTet, selCell: selCell, onPick: pick, hot: hot, points: hot.map(pK), label: (mode === 'planar' ? 'Planar' : 'Length') + ' framing: ' + (cells ? '5 cells' : '16 simplices') }));
-        hasseBox.textContent = ''; hasseBox.appendChild(cells ? cellHasse(r, Dm, selCell, pick) : tetHasse(r, Dm, selTet, pick));
+        polyBox.appendChild(drawPoly({ size: 300, scale: 0.2, tets: Dm.tets, dual: P.dual ? Dm.dual : null, view: P.view, selTet: selTet, selCell: selCell, onPick: pick, hot: hot, points: hot.map(function (k) { return [+k[0], +k[1], +k[2]]; }), label: (mode === 'planar' ? 'Planar' : 'Length') + ' framing: ' + (cells ? '5 cells' : '16 simplices') }));
         info.textContent = '';
         if (o && cells) {
           var c = r.classes[selCell];
-          info.appendChild(el('div', {}, [el('span', { 'class': 'swatch', style: 'background:' + Dm.ccolor[selCell] }), 'This cell is one permutation flow (its words are on the graph). It is cut into ' + c.members.length + (c.members.length === 1 ? ' simplex' : ' simplices') + ', one for each way to shuffle its splits.']));
+          info.appendChild(el('div', {}, [el('span', { 'class': 'swatch', style: 'background:' + Dm.ccolor[selCell] }), 'This cell is one permutation flow (its words are on the graph). It is cut into ' + c.members.length + (c.members.length === 1 ? ' simplex' : ' simplices') + ', one for each shuffle of its splits.']));
         } else if (o) {
-          info.appendChild(el('div', {}, [el('span', { 'class': 'swatch', style: 'background:' + Dm.ccolor[o.cls] }), 'A permutation flow shuffle: the flow on the graph, with shuffle values on the splits. Its corners are the integer flows ' + hot.map(function (k) { return '(' + k.split('').join(',') + ')'; }).join(', ') + '.']));
-        } else info.appendChild(el('span', { 'class': 'hint', text: cells ? 'Click a cell or a node of the poset.' : 'Click a simplex or a node of the poset.' }));
+          info.appendChild(el('div', { 'class': 'psclique' }, std.map(function (rm) { var k = psKeyOf(Dm, rm); return el('div', { 'class': 'rmpick' }, [rmGlyph(Dm, k, { scale: 1.1 }), el('span', { 'class': 'mono', text: ptStr(k) })]); })));
+          info.appendChild(el('div', { 'class': 'hint' }, [el('span', { 'class': 'swatch', style: 'background:' + Dm.ccolor[o.cls] }), 'Its clique: four route matchings, every two coherent, in standard form.']));
+        } else info.appendChild(el('span', { 'class': 'hint', text: cells ? 'Click a cell to see its permutation flow.' : 'Click a simplex to see its clique of route matchings.' }));
       }
-      function pK(k) { return [+k[0], +k[1], +k[2]]; }
       psRedrawers.push(redraw); redraw();
       col.appendChild(el('h3', { text: mode === 'planar' ? 'Planar framing' : 'Length framing' }));
-      col.appendChild(graphBox); col.appendChild(polyBox); col.appendChild(info); col.appendChild(hasseBox);
-      col.appendChild(el('p', { 'class': 'hint', text: P.view === 'cells'
-        ? (mode === 'planar' ? 'The arcs (v, 3) come last at each vertex. The 5 permutation flows give 5 cells, and the flips between them order the cells like the partitions inside the staircase (2, 1) in Young’s lattice.'
-          : 'The arcs (v, 3) come first at each vertex. Again 5 cells, but now ordered as the pentagon, the Tamari lattice on 5 elements.')
-        : 'The 16 permutation flow shuffles are the 16 simplices: each cell is triangulated by the shuffles of its permutation flow. 16 is the number of parking functions of length 3, and the normalized volume of the polytope.' }));
-      col.appendChild(el('button', { type: 'button', 'class': 'ghost', id: 'ps-go-' + mode, onclick: function () { openPS3(mode); } }, ['Explore this ' + mode + ' example →']));
+      col.appendChild(graphBox); col.appendChild(polyBox); col.appendChild(info);
+      col.appendChild(el('button', { type: 'button', 'class': 'ghost gobtn', id: 'ps-go-' + mode, onclick: function () { openPS3(mode); } }, ['Explore this ' + mode + ' example →']));
       return col;
     }
-    root.appendChild(section('Two framings: cells and simplices', null, [
-      el('p', { 'class': 'intro', text: 'With several inflows there are two levels. A permutation flow ignores how the inflows interleave, and the permutation flows cut the polytope into cells, each a product of simplices. A permutation flow shuffle also records that interleaving, and the shuffles cut each cell further into simplices of a unimodular triangulation. Flips between cells are flow flips; flips inside a cell are shuffle flips.' }),
-      el('div', { 'class': 'row wrap presets' }, [el('span', { 'class': 'optlab', text: 'Show' }), viewSeg, el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull apart' }), explode]),
+    root.appendChild(section('A framing determines a triangulation.', null, [
+      el('p', { 'class': 'intro', text: 'Fix a framing. The cliques of route matchings give a unimodular triangulation of the flow polytope, extending the triangulation of Danilov, Karzanov and Koshevoy to many inflows. Here each framing gives 16 simplices, the normalized volume of the Pitman–Stanley polytope. Simplices with the same permutation flow form a cell: the planar and length framings each have 5 cells, cut into 16 simplices in different ways.' }),
+      el('div', { 'class': 'row wrap presets' }, [viewSeg, el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull apart' }), explode]),
         el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', id: 'ps-dual', checked: P.dual ? '' : null, onchange: function (ev) { P.dual = ev.target.checked; psRedraw(); } }), ' Show the dual graph'])]),
-      el('p', { 'class': 'hint', text: 'The dual graph puts a dot at the centroid of each cell (or simplex) and joins two when they share a facet. Solid lines are flow flips, dashed lines are shuffle flips.' }),
       el('div', { 'class': 'ovrow two' }, [column('planar'), column('length')])
-    ], 'ps-framings'));
+    ], 'ps-tri'));
+
+    // ---- Weak Order: the 16 simplices of one framing, ordered by their flips
+    if (!P.wk) P.wk = { mode: 'planar', kind: 'clique', edge: null };
+    var WK = P.wk;
+    function weakCard() {
+      var box = el('div', { 'class': 'hsgrid' }), leftc = el('div', { 'class': 'hsleft' }), top = el('div', { 'class': 'row wrap hsctl' }), stage = el('div', { 'class': 'pshs' }), bottom = el('div', { 'class': 'row wrap hsctl' }), side = el('div', { 'class': 'hsside', id: 'ps-wk-info' });
+      function redraw() {
+        var Dm = D[WK.mode], r = Dm.r, kind = WK.kind, sel = WK.edge;
+        top.textContent = ''; stage.textContent = ''; bottom.textContent = ''; side.textContent = '';
+        top.appendChild(el('div', { 'class': 'seg' }, ['planar', 'length'].map(function (md) { var b = btn(md === 'planar' ? 'Planar framing' : 'Length framing', function () { WK.mode = md; WK.edge = null; redraw(); }, md === WK.mode); b.id = 'ps-wk-' + md; return b; })));
+        bottom.appendChild(el('span', { 'class': 'hsl', text: 'Show in each node:' }));
+        bottom.appendChild(el('div', { 'class': 'seg' }, [['clique', 'Clique'], ['multi', 'Multiclique'], ['pfs', 'Permutation flow shuffle']].map(function (t) {
+          var b = btn(t[1], function () { WK.kind = t[0]; redraw(); }, kind === t[0]); b.id = 'ps-wk-obj-' + t[0]; return b; })));
+        var probe = psNodeSvg(Dm, r.objs[0], kind, kind === 'pfs' ? 1.25 : 0.62), nw = probe.w + 12, nh = probe.h + 12;
+        var L = paperLayout(r.objs, PS3_PAPER_LAYOUT[WK.mode], Math.max(nw / 1.2, 70), Math.max(nh / 0.46, 60), nw / 2 + 8);
+        var W = L.W, H = L.H + nh;
+        var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'pshsvg', role: 'img', 'aria-label': 'Weak order on the simplices of the ' + WK.mode + ' framing' });
+        function at(id) { var p = L.pos[id]; return [p[0], p[1] + nh / 2 - 12]; }
+        r.objs.forEach(function (o) { o.up.forEach(function (c) {
+          var a = at(o.id), b2 = at(c.hi), on = sel && sel[0] === o.id && sel[1] === c.hi;
+          svg.appendChild(sv('line', { x1: a[0], y1: a[1], x2: b2[0], y2: b2[1], 'class': 'hsedge psedge' + (c.type === 'shuffle' ? ' shuf' : '') + (on ? ' on' : '') }));
+          var hit = sv('line', { x1: a[0], y1: a[1], x2: b2[0], y2: b2[1], 'class': 'hshit', tabindex: '0', role: 'button', 'data-lo': String(o.id), 'data-hi': String(c.hi), 'aria-label': 'compare two neighbouring simplices' });
+          hit.addEventListener('click', function () { WK.edge = on ? null : [o.id, c.hi]; redraw(); });
+          svg.appendChild(hit);
+        }); });
+        r.objs.forEach(function (o) {
+          var p = at(o.id), hot = sel && (sel[0] === o.id || sel[1] === o.id), n = psNodeSvg(Dm, o, kind, kind === 'pfs' ? 1.25 : 0.62);
+          var g = sv('g', { 'class': 'psnodeg' + (hot ? ' on' : ''), transform: 'translate(' + (p[0] - nw / 2) + ',' + (p[1] - nh / 2) + ')' });
+          g.appendChild(sv('rect', { x: 0, y: 0, width: nw, height: nh, rx: 6, 'class': 'nback' }));
+          g.appendChild(sv('rect', { x: 0, y: 0, width: nw, height: nh, rx: 6, fill: Dm.ccolor[o.cls], 'class': 'ntint' }));
+          n.svg.setAttribute('x', 6); n.svg.setAttribute('y', 6); g.appendChild(n.svg);
+          svg.appendChild(g);
+        });
+        stage.appendChild(svg);
+        if (sel) {
+          var lo = r.objs[sel[0]], hi = r.objs[sel[1]];
+          side.appendChild(el('h4', { text: 'One simplex sits above the other' }));
+          function big(o, lbl) { var n2 = psNodeSvg(Dm, o, kind, kind === 'pfs' ? 1.6 : kind === 'multi' ? 1.05 : 0.95); return el('div', { 'class': 'pspair' }, [el('div', { 'class': 'hsl2', text: lbl }), el('div', { 'class': 'pspairbox', style: '--sc:' + Dm.ccolor[o.cls] }, [n2.svg])]); }
+          side.appendChild(big(hi, 'Upper')); side.appendChild(big(lo, 'Lower'));
+          psFlipReason(Dm, sel[0], sel[1]).forEach(function (p2) { p2.classList.add('hsreason'); side.appendChild(p2); });
+        } else {
+          side.appendChild(el('div', { 'class': 'hsprompt' }, [el('div', { 'class': 'hsbig', text: '←' }), el('p', { text: 'Click an edge of the diagram to compare the two simplices it joins, and to see why one sits above the other. Solid edges are flow flips, between cells; dashed edges are shuffle flips, inside a cell.' })]));
+        }
+      }
+      psRedrawers.push(redraw);
+      leftc.appendChild(stage); leftc.appendChild(bottom);
+      box.appendChild(leftc); box.appendChild(el('div', { 'class': 'hsright' }, [top, side]));
+      redraw();
+      return box;
+    }
+    root.appendChild(section('Adjacent simplices come with a direction.', null, [
+      el('p', { 'class': 'intro', text: 'Two adjacent simplices exchange one route matching for another, and the two are not coherent. As before, this orients every edge of the dual graph from the lower simplex to the higher one, giving the weak order on the 16 simplices. Nodes are coloured by their cell: a flip between cells changes the permutation flow, and a flip inside a cell changes only the shuffle.' }),
+      weakCard()
+    ], 'ps-weak'));
+
+    // ---- Combinatorics: one simplex as a clique, multiclique, vineyard shuffle, grove shuffle and permutation flow shuffle
+    if (!P.cb) P.cb = { mode: 'planar', sel: {} };
+    var CB = P.cb;
+    function combCard() {
+      var box = el('div', { 'class': 'famwrap pscomb' }), left = el('div', { 'class': 'ovcol famleft' }), chain = el('div', { 'class': 'famchain' });
+      function redraw() {
+        var Dm = D[CB.mode], r = Dm.r;
+        if (CB.sel[CB.mode] == null) CB.sel[CB.mode] = r.objs.filter(function (q) { return r.classes[q.cls].members.length > 1; })[0].id;
+        var o = r.objs[CB.sel[CB.mode]];
+        left.textContent = ''; chain.textContent = '';
+        left.appendChild(el('div', { 'class': 'row wrap' }, ['planar', 'length'].map(function (md) { var b = btn(md === 'planar' ? 'Planar framing' : 'Length framing', function () { CB.mode = md; redraw(); }, md === CB.mode); b.id = 'ps-cb-' + md; return b; })));
+        var hot = psStd(Dm, o).map(function (rm) { return psKeyOf(Dm, rm); });
+        left.appendChild(el('div', { 'class': 'cubebox' }, [drawPoly({ size: 230, scale: 0.17, noExplode: true, tets: Dm.tets, view: 'simplices', selTet: o.id, onPick: function (kind, id) { CB.sel[CB.mode] = id; redraw(); }, hot: hot, points: hot.map(function (k) { return [+k[0], +k[1], +k[2]]; }), label: 'pick a simplex' })]));
+        left.appendChild(el('div', { 'class': 'pscbsel', role: 'group', 'aria-label': 'the 16 simplices' }, r.objs.map(function (q, i) {
+          return el('button', { type: 'button', 'class': 'ghost famchip' + (q.id === o.id ? ' on' : ''), 'data-id': String(q.id), style: 'box-shadow: inset 5px 0 0 ' + Dm.ccolor[q.cls], onclick: function () { CB.sel[CB.mode] = q.id; redraw(); } }, [String(i + 1)]); })));
+        left.appendChild(el('p', { 'class': 'hint', text: 'Pick a simplex. Point at a route anywhere to follow it through every object.' }));
+        function stage(n, title, fig, text) { return el('div', { 'class': 'famstage', id: 'ps-cb-st' + n }, [el('div', { 'class': 'famtext' }, [el('div', { 'class': 'famnum', text: String(n) }), el('h4', { text: title }), el('p', { text: text })]), el('div', { 'class': 'famfig' }, [fig])]); }
+        function step(text) { return el('div', { 'class': 'famstep' }, [el('span', { 'class': 'famarrow', text: '↓' }), el('span', { text: text })]); }
+        var cl = el('div', { 'class': 'psclique' }, psStd(Dm, o).map(function (rm, i) { var k = psKeyOf(Dm, rm); return el('div', { 'class': 'rmpick' }, [el('span', { 'class': 'hint', text: 'P' + ['⁰', '¹', '²', '³'][i] }), rmGlyph(Dm, k, { scale: 1.3 }), el('span', { 'class': 'mono', text: ptStr(k) })]); }));
+        chain.appendChild(stage(1, 'Clique of route matchings', cl, 'Four route matchings, every two coherent, in standard form P⁰ < P¹ < P² < P³.'));
+        chain.appendChild(step('Group the routes by inflow.'));
+        var M = psMulti(Dm, o), tb = el('table', { 'class': 'psmulti' }, [el('tr', {}, [el('th', {})].concat([0, 1, 2, 3].map(function (j) { return el('th', { text: 'M' + ['⁰', '¹', '²', '³'][j] }); })))].concat(
+          [2, 1, 0].map(function (i) { return el('tr', {}, [el('th', { style: 'color:' + darken(PS_X['x' + (i + 1)], 0.85), text: 'x' + sub(i + 1) })].concat(M[i].map(function (rid) { return el('td', {}, [rmGlyph(Dm, null, { rids: [rid], scale: 1.1 })]); }))); })));
+        chain.appendChild(stage(2, 'Multiclique', tb, 'The same routes as an array: row x lists the routes from x in increasing order, with repeats. Column i is the route matching Pⁱ, and consecutive columns differ in some row.'));
+        chain.appendChild(step('Glue each row\'s routes along their shared beginnings.'));
+        chain.appendChild(stage(3, 'Vineyard shuffle', psVineyard(Dm, o), 'One vine per inflow. Each split gets a value from 1 to 3 (in the box); along each vine the values increase from bottom to top. The values record the order in which the columns of the multiclique change.'));
+        chain.appendChild(step('Cut the vines at each vertex.'));
+        chain.appendChild(stage(4, 'Grove shuffle', psGrove(Dm, o), 'At each vertex, a noncrossing forest joining the arriving paths to the outgoing edges. The splits keep their shuffle values.'));
+        chain.appendChild(step('Keep only the names on each edge.'));
+        var pf = drawGraph(Dm.s, o, { xpalette: PS_X, shuffled: true }); pf.removeAttribute('height'); pf.setAttribute('width', '100%'); pf.classList.add('fampf');
+        chain.appendChild(stage(5, 'Permutation flow shuffle', pf, 'Each edge lists the names of the routes along it, in order; the shuffle values sit on the splits. Forgetting the shuffle gives the permutation flow of the cell.'));
+        if (CB.hl != null) highlight(CB.hl);
+      }
+      function highlight(rid) {
+        CB.hl = rid;
+        box.querySelectorAll('[data-rid], [data-rids]').forEach(function (e) { var on = rid == null || e.getAttribute('data-rid') === String(rid) || (e.getAttribute('data-rids') || '').indexOf(' ' + rid + ' ') >= 0; e.style.opacity = on ? '' : '0.15'; });
+        var g = box.querySelector('svg.fampf'); if (!g) return;
+        var old = g.querySelector('g.fov'); if (old) old.remove();
+        if (rid == null) return;
+        var r = D[CB.mode].r; psRouteLanes(g, r, [{ rid: rid, color: PS_X[r.routes[rid].x] }]);
+      }
+      box.addEventListener('mouseover', function (ev) { var t = ev.target.closest && ev.target.closest('[data-rid]'); if (t && +t.getAttribute('data-rid') !== CB.hl) highlight(+t.getAttribute('data-rid')); });
+      box.addEventListener('mouseleave', function () { highlight(null); });
+      psRedrawers.push(redraw); redraw();
+      box.appendChild(left); box.appendChild(chain);
+      return box;
+    }
+    root.appendChild(section('Better ways to record a simplex.', null, [
+      el('p', { 'class': 'intro', text: 'With several inflows, a simplex is a clique of route matchings. Follow one simplex through the objects that record it more simply, ending with its permutation flow shuffle.' }),
+      combCard()
+    ], 'ps-comb'));
     root.appendChild(section('Build your own', null, [
       el('p', { 'class': 'intro', text: 'Every framed graph and netflow vector works the same way: permutation flows give a subdivision into cells, counted by the Kostant partition function, and permutation flow shuffles refine it to a triangulation, counted by the Lidskii formula. Orienting the flips gives the weak order on each.' }),
       el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-start-ps', onclick: function () { go('graph'); } }, ['Start: choose a graph →'])])
     ], 'ps-build'));
-    storyPager(root, 'ps', [['ps-graph', 'Polytope'], ['ps-faces', 'Faces'], ['ps-framings', 'Cells and simplices'], ['ps-build', 'Build your own']], ['Next: Build your own graph →', function () { go('graph'); }]);
+    storyPager(root, 'ps', [['ps-graph', 'Polytope'], ['ps-faces', 'Faces'], ['ps-tri', 'Triangulation'], ['ps-weak', 'Weak Order'], ['ps-comb', 'Combinatorics'], ['ps-build', 'Build your own']], ['Next: Build your own graph →', function () { go('graph'); }]);
   }
   function layered(items, W, gapX, gapY, rankOf) {
     var rows = {}, maxR = 0, pos = {}, xOf = {}, byId = {}, memo = {};

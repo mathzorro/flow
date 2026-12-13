@@ -621,6 +621,41 @@ body.cfpage main { padding-bottom: 0; }
 #ps-faces .graphwrap svg { max-height: 190px; }
 #ps-faces .rmpick { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 8px; padding: 4px 8px; border: 1px solid #b9b09a; }
 #ps-faces .rmpick.bad { border-color: #d1495b; box-shadow: inset 0 0 0 1px #d1495b; }
+/* Multiple inflows, round 2: triangulation, weak order, combinatorics */
+#overview.cf > section#ps-tri { --field: #3b1c32; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ps-weak { --field: #3a3f47; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ps-comb { --field: #8a6a2b; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+#overview.cf > section#ps-build { --field: #6c809a; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+.psclique { display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center; }
+.psclique .rmpick { display: flex; align-items: center; gap: 6px; background: #fff; color: #222; border-radius: 8px; padding: 3px 8px; border: 1px solid #b9b09a; }
+.psclique .rmpick .mono { font-size: 12.5px; }
+#ps-tri .psclique { flex-wrap: nowrap; }
+#ps-tri .psclique .rmpick { flex-direction: column; gap: 0; padding: 3px 6px; }
+.psinfo { min-height: 88px; }
+#ps-tri .graphwrap svg { max-height: 150px; }
+#ps-tri .ovcol.tri h3 { margin-bottom: 0; }
+.pshs { overflow-x: auto; display: flex; justify-content: center; }
+.pshsvg { max-width: 100%; height: auto; max-height: 600px; }
+.psedge { stroke: rgba(255,255,255,.75); stroke-width: 2.6; }
+.psedge.shuf { stroke-dasharray: 6 5; }
+.psnodeg .nback { fill: #fff; }
+.psnodeg .ntint { opacity: .35; }
+.psnodeg.on .nback { stroke: #fff; stroke-width: 6; }
+.psnode { overflow: visible; }
+.psnode .tv { font: 600 10px var(--mono); fill: var(--shuffle); } .psnode .tv.zero { opacity: .35; }
+.psnode .zl { font: 600 12px var(--mono); fill: #222; }
+.psnode .rmglyph.same .rmg-on { opacity: .45; }
+.pspair { display: flex; flex-direction: column; }
+.pspairbox { background: color-mix(in srgb, var(--sc) 30%, #ffffff); border: 2px solid var(--sc); padding: 6px; display: flex; justify-content: center; }
+.pscbsel { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.pscbsel .famchip { padding: 4px 0 4px 6px !important; min-width: 0; font-size: 13px; }
+.psmulti { border-collapse: collapse; }
+.psmulti th { font: 700 14px var(--mono); padding: 2px 8px; color: #555; }
+.psmulti td { padding: 2px 4px; border: 1px solid #ddd5c2; background: #fff; }
+.psvines { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sigbox { fill: #fff; stroke-width: 2; }
+.sigval { font: 700 11px var(--mono); fill: #222; }
+.psgrove { flex-wrap: wrap; }
 </style>
 </head>
 <body>
