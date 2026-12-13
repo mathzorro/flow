@@ -9,7 +9,7 @@ const want=['ov-title','ov-flows','ov-coherence','ov-framing','ov-triangulations
 if(JSON.stringify(ids)!==JSON.stringify(want)) errs.push('panes '+JSON.stringify(ids));
 if(await p.$eval('header.top',h=>getComputedStyle(h).position)!=='sticky') errs.push('header not sticky');
 if(!/Multiple inflows/.test(await p.textContent('#tab-example'))) errs.push('tab name');
-const names=await p.$$eval('#storynav .storylink',x=>x.map(b=>b.textContent.replace(/^\d+/,'')));
+const names=await p.$$eval('#storynav .storylink',x=>x.map(b=>b.textContent));
 if(names.join('|')!=='Polytope|Flows|Simplices|Framing|Interior|Adjacency|Order|Objects|More inflows') errs.push('strip '+names.join('|'));
 const visible=async()=>p.$$eval('#overview > section',s=>s.filter(x=>getComputedStyle(x).visibility==='visible'&&x.offsetHeight>0).map(x=>x.id));
 const fields=await p.$$eval('#overview > section',s=>s.map(x=>getComputedStyle(x).backgroundColor));
@@ -23,11 +23,17 @@ if(!/Next: Multiple inflows/.test(await p.textContent('.storynext'))) errs.push(
 await p.click('.storyback');await p.waitForTimeout(350); if((await visible()).join()!=='ov-families') errs.push('back');
 await p.click('#storynav .storylink[data-pane="ov-framing"]');await p.waitForTimeout(350); if((await visible()).join()!=='ov-framing') errs.push('strip click');
 await p.keyboard.press('ArrowRight');await p.waitForTimeout(350); if((await visible()).join()!=='ov-triangulations') errs.push('arrow key');
+// scrolling: a push past the bottom flips forward; one past the top flips back and lands at the end of the previous pane
+await p.mouse.move(700,500);
+const wheelTo=async(dy)=>{ const v0=(await visible()).join(); for(let k=0;k<60;k++){ await p.mouse.wheel(0,dy); await p.waitForTimeout(40); if(await p.$('#overview section.leaving')) break; if((await visible()).join()!==v0) break; } await p.waitForTimeout(700); };
+await wheelTo(120); if((await visible()).join()!=='ov-adjacent') errs.push('wheel down: '+(await visible()));
+await wheelTo(-120); const vv=await visible(); if(vv.join()!=='ov-triangulations') errs.push('wheel up: '+vv);
+else { const atEnd=await p.evaluate(()=>scrollY+innerHeight>=document.documentElement.scrollHeight-3); if(!atEnd) errs.push('wheel up did not land at the end'); }
 const bg=await p.$eval('.exbar',e=>getComputedStyle(e).backgroundColor), bb=await p.$eval('.storynext',e=>getComputedStyle(e).backgroundColor);
 if(bg!=='rgb(34, 34, 34)'||bb!=='rgb(215, 206, 178)') errs.push('bar colours '+bg+' '+bb);
 await p.click('#storynav .storylink[data-pane="ov-general"]');await p.waitForTimeout(350);
 await p.click('.storynext');await p.waitForTimeout(600);
-const n2=await p.$$eval('#storynav .storylink',x=>x.map(b=>b.textContent.replace(/^\d+/,'')));
+const n2=await p.$$eval('#storynav .storylink',x=>x.map(b=>b.textContent));
 if(n2.join('|')!=='The graph|Cells and simplices|Build your own') errs.push('ps strip '+n2.join('|'));
 if((await visible()).join()!=='ps-graph') errs.push('ps start '+(await visible()));
 await p.click('.storynext');await p.click('.storynext');await p.waitForTimeout(600);

@@ -368,3 +368,12 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
   - **Tab:** "Worked example" is renamed "Multiple inflows".
   - **Test hook:** `body.allpanes` shows every pane. The e2e tests that work across panes add it right after loading. e2e-shot21 tests the pager itself: strip names, Back/Next, strip clicks, arrow keys, the PS₃ strip, and that the strip disappears on the Graph step.
   - **Known:** run-all sometimes crashes a Playwright test with no output, apparently from load. Each test passes when run alone.
+- **Story strip in the header, and scrolling between panes (Dec 13, later):** supersedes the strip layout above.
+  - The tagline was removed. The pane names now sit under "Permutation Flows Explorer" in the header's left block (`.brand`), in plain 13px type. The current pane is white with a tan underline, earlier panes are brighter, and later panes are dim. The header keeps its old height: it is one row (`flex-wrap: nowrap`, wrapping only below 1000px).
+  - **Scrolling flips panes.** Scrolling on past the bottom of a pane fades in the next one; scrolling up past the top brings back the previous one, shown from its end.
+    - A flip needs the page to rest at the edge for 250 ms and then about 140px more of wheel. Flips are then locked for 900 ms, so the momentum of one scroll does not skip panes.
+    - Wheel events inside a box that can still scroll are left alone.
+    - On touch screens, a swipe of 70px or more that starts and ends at an edge flips.
+    - Code: `edgePush`, `atEdge`, `innerScrolls`, `pagerStep` (set by `storyPager`).
+  - **Flows pane text** (user's wording): "The 3-oruga graph has three pairs of parallel edges. … so the flow polytope F_G(a) is the unit cube.", with G as a subscript.
+  - **run-all:** it must be run with `NODE_PATH=$(npm root -g)`. Late tests (23, 24, 25, 7) sometimes die under load in the full run and pass alone.

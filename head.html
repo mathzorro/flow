@@ -545,12 +545,15 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
 /* sticky header; under the stage navigation, a strip naming the panes of the story page */
 body.cfpage header.top { position: sticky; top: 0; z-index: 30; }
 .storynav[hidden] { display: none !important; }
-body.cfpage .storynav { flex-basis: 100%; order: 9; display: flex; flex-wrap: wrap; gap: 2px 4px; margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
-body.cfpage .storylink { display: inline-flex; align-items: center; gap: 7px; background: transparent; border: 0; color: rgba(255,255,255,.62); font: 600 14px 'Archivo', 'Helvetica Neue', Arial, sans-serif; padding: 6px 10px; cursor: pointer; }
-body.cfpage .storylink .storynum { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid currentColor; font-size: 11px; font-weight: 800; }
-body.cfpage .storylink:hover { color: #fff; background: rgba(255,255,255,.1); }
-body.cfpage .storylink.done { color: rgba(255,255,255,.85); } body.cfpage .storylink.done .storynum { background: rgba(255,255,255,.85); color: #222; border-color: transparent; }
-body.cfpage .storylink.on { color: #222; background: #d7ceb2; } body.cfpage .storylink.on .storynum { border-color: #222; }
+body.cfpage .brand { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+body.cfpage header.top { flex-wrap: nowrap; } body.cfpage header.top nav.stages { flex: 0 0 auto; }
+@media (max-width: 1000px) { body.cfpage header.top { flex-wrap: wrap; } }
+body.cfpage .storynav { display: flex; flex-wrap: wrap; gap: 0 2px; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
+body.cfpage .storylink { background: transparent; border: 0; border-bottom: 1.5px solid transparent; color: rgba(255,255,255,.6); font: 400 13px/1.4 'Archivo', 'Helvetica Neue', Arial, sans-serif; padding: 1px 5px 1px; cursor: pointer; }
+body.cfpage .storylink:first-child { padding-left: 0; }
+body.cfpage .storylink:hover { color: #fff; }
+body.cfpage .storylink.done { color: rgba(255,255,255,.82); }
+body.cfpage .storylink.on { color: #fff; border-bottom-color: #d7ceb2; }
 /* one pane at a time; the others keep their width (so drawings measure correctly) but take no space */
 #overview.story { position: relative; }
 #overview.story > section.card:not(.cur) { position: absolute; top: 0; left: 0; right: 0; height: 0; overflow: hidden; visibility: hidden; padding-top: 0; padding-bottom: 0; }
@@ -567,7 +570,7 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
 </head>
 <body>
 <header class="top">
-  <h1>Permutation Flows Explorer<small>Framed graphs · saturated permutation flows, shuffles and the weak order</small></h1>
+  <div class="brand"><h1>Permutation Flows Explorer</h1><nav id="storynav" class="storynav" aria-label="Panes of this page" hidden></nav></div>
   <nav class="stages" aria-label="Stages">
     <button type="button" id="tab-overview" aria-current="step">Introduction</button><span class="chev" aria-hidden="true">›</span>
     <button type="button" id="tab-example">Multiple inflows</button><span class="chev" aria-hidden="true">›</span>
@@ -576,7 +579,6 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
     <button type="button" id="tab-object" disabled>Object</button><span class="chev" aria-hidden="true">›</span>
     <button type="button" id="tab-explore" disabled>Explore</button>
   </nav>
-  <nav id="storynav" class="storynav" aria-label="Panes of this page" hidden></nav>
 </header>
 <main>
   <div id="overview"></div>

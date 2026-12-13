@@ -1381,8 +1381,7 @@
       el('h2', { text: 'The set of all flows through a network is a polytope.' }),
       el('p', { 'class': 'herolead', text: 'Let’s explore.' })]));
     root.appendChild(section('A basic example: the 3-oruga graph', null, [
-      el('p', { 'class': 'intro' }, ['The oruga graph oru₃ has vertices 0, 1, 2, 3 and two parallel edges between consecutive vertices. Send one unit of flow in at vertex 0 and out at vertex 3, so the netflow is a = (1, 0, 0, −1). At each step the flow splits between the lower edge s and the upper edge t. Any three amounts φ(t₁), φ(t₂), φ(t₃) between 0 and 1 work, and they determine the flow, so the ',
-        el('b', { text: 'flow polytope' }), ' F(a) is the unit cube.']),
+      el('p', { 'class': 'intro' }, ['The 3-oruga graph has three pairs of parallel edges. Send one unit of flow in at vertex 0 and out at vertex 3. The flow splits at each vertex. The flow in all six edges is determined by the flow φ(t₁), φ(t₂), φ(t₃) in the upper three edges, so the flow polytope F', el('sub', { text: 'G' }), '(a) is the unit cube.']),
       el('div', { 'class': 'ovrow' }, [
         el('div', { 'class': 'ovcol grow' }, [el('div', { 'class': 'graphwrap' }, [gA]), sliderBox, fvals,
           el('p', { 'class': 'intro', text: 'Its 8 vertices are the unit flows along a single route from the inflow to y, one for each choice of s or t at every step. Click a route to move the flow to that vertex.' }), chips]),
@@ -1995,10 +1994,17 @@
     root.classList.add('story');
     var nav = document.getElementById('storynav'); nav.textContent = ''; nav.hidden = false;
     var links = panes.map(function (P, i) {
-      var b = el('button', { type: 'button', 'class': 'storylink', 'data-pane': P[0], onclick: function () { show(P[0]); } }, [el('span', { 'class': 'storynum', text: String(i + 1) }), P[1]]);
+      var b = el('button', { type: 'button', 'class': 'storylink', 'data-pane': P[0], onclick: function () { show(P[0]); } }, [P[1]]);
       nav.appendChild(b); return b;
     });
     var back = el('button', { type: 'button', 'class': 'ghost storyback', onclick: function () { var i = ids.indexOf(state.pane[page]); if (i > 0) show(ids[i - 1]); } }, ['← Back']);
+    // scrolling on past the bottom of a pane flips to the next one, and up past the top to the previous one (shown from its end)
+    pagerStep = function (dir) {
+      var i = ids.indexOf(state.pane[page]);
+      if (dir > 0 && i < ids.length - 1) { show(ids[i + 1]); return true; }
+      if (dir < 0 && i > 0) { show(ids[i - 1], true); return true; }
+      return false;
+    };
     var next = el('button', { type: 'button', 'class': 'primary storynext', onclick: function () { var i = ids.indexOf(state.pane[page]); if (i < ids.length - 1) show(ids[i + 1]); else { last[1](); window.scrollTo(0, 0); } } });
     root.appendChild(el('div', { 'class': 'sumbar exbar', role: 'region', 'aria-label': 'Story navigation' }, [el('div', { 'class': 'sumgo' }, [back, next])]));
     function mark() {
@@ -2014,7 +2020,7 @@
       setHdr();
     }
     var busy = null;
-    function show(id) {
+    function show(id, atEnd) {
       if (id === state.pane[page] || !document.getElementById(id)) return;
       var old = root.querySelector('section.card.cur');
       state.pane[page] = id; labels(); // set at once, so quick clicks step on from here
@@ -2022,11 +2028,40 @@
       if (old) old.classList.add('leaving');
       busy = setTimeout(function () {
         busy = null; root.querySelectorAll('section.card.leaving').forEach(function (x) { x.classList.remove('leaving'); });
-        mark(); window.scrollTo(0, 0);
+        mark(); window.scrollTo(0, atEnd ? document.documentElement.scrollHeight : 0);
       }, old ? 220 : 0);
     }
     mark();
   }
+  // flipping panes by scrolling past an edge. A flip needs the page to have rested at that edge for a moment (so a scroll that
+  // just reached the end does not carry on into the next pane) and a deliberate push past it; then a short pause before the next.
+  var pagerStep = null, edge = { dir: 0, since: 0, push: 0, lock: 0 };
+  function atEdge(dir) { var de = document.documentElement; return dir > 0 ? window.scrollY + window.innerHeight >= de.scrollHeight - 2 : window.scrollY <= 1; }
+  function innerScrolls(t, dy) {
+    for (var n = t; n && n !== document.body && n.nodeType === 1; n = n.parentElement) {
+      var cs = getComputedStyle(n); if (!/(auto|scroll)/.test(cs.overflowY) || n.scrollHeight <= n.clientHeight + 1) continue;
+      if (dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0) return true;
+    }
+    return false;
+  }
+  function edgePush(dir, amount, target) {
+    if (state.stage !== 'overview' || !pagerStep || !document.getElementById('overview').classList.contains('story')) return;
+    var now = performance.now();
+    if (now < edge.lock || innerScrolls(target, dir) || !atEdge(dir)) { edge.dir = 0; edge.push = 0; return; }
+    if (edge.dir !== dir) { edge.dir = dir; edge.since = now; edge.push = 0; return; }
+    if (now - edge.since < 250) return;
+    edge.push += amount;
+    if (edge.push > 140) { edge.dir = 0; edge.push = 0; if (pagerStep(dir)) edge.lock = now + 900; }
+  }
+  window.addEventListener('wheel', function (ev) { if (ev.ctrlKey) return; var dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : 1); if (dy) edgePush(dy > 0 ? 1 : -1, Math.abs(dy), ev.target); }, { passive: true });
+  var touchY = null, touchEdge = { '1': false, '-1': false };
+  window.addEventListener('touchstart', function (ev) { touchY = ev.touches.length === 1 ? ev.touches[0].clientY : null; edge.dir = 0; touchEdge['1'] = atEdge(1); touchEdge['-1'] = atEdge(-1); }, { passive: true });
+  window.addEventListener('touchend', function (ev) {
+    if (touchY == null || !ev.changedTouches.length) return; var dy = touchY - ev.changedTouches[0].clientY; touchY = null;
+    if (Math.abs(dy) < 70 || state.stage !== 'overview' || !pagerStep || !document.getElementById('overview').classList.contains('story')) return;
+    var dir = dy > 0 ? 1 : -1, now = performance.now();
+    if (now >= edge.lock && touchEdge[String(dir)] && atEdge(dir) && !innerScrolls(ev.target, dir) && pagerStep(dir)) edge.lock = now + 900;
+  }, { passive: true });
   // the header's height, for things that stick below it
   function setHdr() { var h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); }
   window.addEventListener('resize', setHdr);
