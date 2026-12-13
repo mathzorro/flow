@@ -404,3 +404,4 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
 - **Pane names (Dec 13):** Welcome, Polytope, Faces, Framing, Triangulation, Adjacency, Weak Order, Combinatorics, for the panes ov-title, ov-flows, ov-coherence, ov-framing, ov-triangulations, ov-adjacent, ov-hasse and ov-families.
 - **Testing:** run tests with cwd /tmp. The project-files mount can drop a process's cwd (ENOENT uv_cwd).
 - **Faces text (Dec 13):** the intro now reads "…a simplex is a collection of 4 routes, also called a **clique**. A clique is **coherent** when no two of its routes cross, and has a **route conflict** when two of them do." The key terms are in bold.
+- **Framing text (Dec 13):** the title is now "A framing determines when two routes cross." The intro uses the user's wording (with **framing** in bold), and the hint under the graph reads "Build a collection of coherent routes based on your framing."

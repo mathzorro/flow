@@ -2735,11 +2735,11 @@ body.cfpage main { padding-bottom: 0; }
     }
     ovRedrawers.push(redrawTw); redrawTw();
     var framingPart = [
-      el('p', { 'class': 'intro', text: 'At each vertex, a framing puts the incoming edges in order and the outgoing edges in order. Two routes that meet at a vertex cross there when they arrive in one order and leave in the other. In the drawing, the order is top to bottom right next to the vertex. Twisting a vertex reverses the order of its incoming edges (dragging an outgoing edge across reverses the outgoing ones instead), so pairs of routes that used to cross there no longer do, and the other way around.' }),
+      el('p', { 'class': 'intro' }, ['Determining when two routes cross depends on a ', el('b', { text: 'framing' }), ' of G: an order on all incoming edges and on all outgoing edges. We represent this order visually, ordering edges from bottom to top on both sides of every vertex. The same graph can have many different framings. Use the buttons or drag the edges to change the framing on this graph.']),
       // two columns sized to come out about equal: everything you click on the left, the cube and the stack on the right
       el('div', { 'class': 'twgrid' }, [
         el('div', { 'class': 'ovcol' }, [twBtns, twGraph,
-          el('p', { 'class': 'hint', text: 'Click a vertex, or grab an edge near a vertex and drag it across, to twist it. (Twisting vertex 3 changes nothing, because every route leaves it along y.) Then build a collection of routes in which no two cross.' }), twChips, twVerdict]),
+          el('p', { 'class': 'hint', text: 'Build a collection of coherent routes based on your framing.' }), twChips, twVerdict]),
         el('div', { 'class': 'ovcol tight' }, [twCube, twStack])
       ])
     ];
@@ -2823,7 +2823,7 @@ body.cfpage main { padding-bottom: 0; }
       return col;
     }
     root.appendChild(section('Coherent routes define faces of the flow polytope.', null, simplexPart, 'ov-coherence'));
-    root.appendChild(section('A framing decides when two routes cross.', null, framingPart, 'ov-framing'));
+    root.appendChild(section('A framing determines when two routes cross.', null, framingPart, 'ov-framing'));
     root.appendChild(section('What is the interior structure of a flow polytope?', null, [
       el('p', { 'class': 'intro', text: 'Fix a framing. A maximal collection of pairwise coherent routes always has n + 1 = 4 routes, so it is a simplex, and these simplices tile the flow polytope with no overlaps: a unimodular triangulation, as in the work of Danilov, Karzanov and Koshevoy. Different framings give different triangulations of the same cube.' }),
       el('p', { 'class': 'intro' }, ['The ', el('b', { text: 'dual graph' }), ' of a triangulation has one node for each simplex, drawn at its centroid, and an edge joining two simplices whenever they share a facet (a triangle). Two simplices share a facet exactly when their collections of routes differ in a single route, and swapping that route for the other is a flip.']),
