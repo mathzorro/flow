@@ -377,3 +377,15 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
     - Code: `edgePush`, `atEdge`, `innerScrolls`, `pagerStep` (set by `storyPager`).
   - **Flows pane text** (user's wording): "The 3-oruga graph has three pairs of parallel edges. … so the flow polytope F_G(a) is the unit cube.", with G as a subscript.
   - **run-all:** it must be run with `NODE_PATH=$(npm root -g)`. Late tests (23, 24, 25, 7) sometimes die under load in the full run and pass alone.
+- **Header, scrolling and compact panes (Dec 13, later still):** supersedes the header and scrolling notes above.
+  - **Header:** the title sits on the left, centred vertically. On the right (`.navcol`) is the stage navigation, with the pane names below it, separated by bullets (`.storylink + .storylink::before`). The current name is underlined in tan.
+  - **Title pane:** its text is centred horizontally and vertically.
+  - **Scrolling:** any wheel scroll on past the bottom (or top) flips the pane at once, after about 30px of push, with no resting pause. After a flip, further flips are locked for 900 ms, so the rest of the same scroll cannot skip a second pane.
+  - **Removed:** the "More inflows" pane (`#ov-general`) is gone. The last intro pane (Objects) leads on with "Next: Multiple inflows →". The tests now reach PS₃ with `#tab-example` and the Graph step with `#tab-graph`.
+  - **Back/Next bar:** it floats at the bottom right (`position: fixed`). Panes have 76px of bottom padding to leave room for it, and `main` has no bottom padding on these pages.
+  - **Compact panes, measured at 1440×900:** Polytope through Adjacency each fit on one screen with no scrolling. Order still scrolls about 210px, and Objects about 1100px.
+    - Story panes have 26px top padding.
+    - Interior: the two option controls share one row. Each framing panel is a grid: the graph across the top, then the cube on the left with the readout, the note and the Explore button on its right.
+    - Adjacency: the dual-graph cube (230, scale 0.46) has the note to its right. Below them, the pair cube and the two route stacks sit side by side.
+    - Order: the framing toggle moved above the side panel (`.hsright`, which is sticky). The rank gap is nodeH + 46.
+  - At 1280×800, Flows, Interior and Adjacency still scroll by about 30 to 100px.

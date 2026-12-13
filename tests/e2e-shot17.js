@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('file://' + require('path').resolve(__dirname, '../index.html')); await p.evaluate(() => document.body.classList.add('allpanes')); await p.waitForTimeout(300);
   await p.screenshot({ path: '/tmp/n0.png', clip: { x: 0, y: 0, width: 1400, height: 90 } });
-  await p.click('#btn-next-ps'); await p.waitForTimeout(300);
+  await p.click('#tab-example'); await p.waitForTimeout(300);
   await p.click('.rchip[data-k="021"]');
   await p.screenshot({ path: '/tmp/ps1.png', fullPage: true });
   let n = await p.$$('#overview svg.minih .hn'); await n[1].click(); await n[7].click();

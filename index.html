@@ -545,15 +545,17 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
 /* sticky header; under the stage navigation, a strip naming the panes of the story page */
 body.cfpage header.top { position: sticky; top: 0; z-index: 30; }
 .storynav[hidden] { display: none !important; }
-body.cfpage .brand { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
-body.cfpage header.top { flex-wrap: nowrap; } body.cfpage header.top nav.stages { flex: 0 0 auto; }
+body.cfpage header.top { flex-wrap: nowrap; align-items: center; } body.cfpage header.top h1 { margin: 0; }
+body.cfpage .navcol { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+body.cfpage .navcol nav.stages { margin-left: 0; }
 @media (max-width: 1000px) { body.cfpage header.top { flex-wrap: wrap; } }
-body.cfpage .storynav { display: flex; flex-wrap: wrap; gap: 0 2px; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
+body.cfpage .storynav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0; padding-right: 4px; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
 body.cfpage .storylink { background: transparent; border: 0; border-bottom: 1.5px solid transparent; color: rgba(255,255,255,.6); font: 400 13px/1.4 'Archivo', 'Helvetica Neue', Arial, sans-serif; padding: 1px 5px 1px; cursor: pointer; }
-body.cfpage .storylink:first-child { padding-left: 0; }
+body.cfpage .storylink + .storylink::before { content: '•'; color: rgba(255,255,255,.4); margin: 0 6px 0 -1px; display: inline-block; border: 0; }
+body.cfpage .storylink:last-child { padding-right: 0; }
 body.cfpage .storylink:hover { color: #fff; }
 body.cfpage .storylink.done { color: rgba(255,255,255,.82); }
-body.cfpage .storylink.on { color: #fff; border-bottom-color: #d7ceb2; }
+body.cfpage .storylink.on { color: #fff; text-decoration: underline; text-decoration-color: #d7ceb2; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 /* one pane at a time; the others keep their width (so drawings measure correctly) but take no space */
 #overview.story { position: relative; }
 #overview.story > section.card:not(.cur) { position: absolute; top: 0; left: 0; right: 0; height: 0; overflow: hidden; visibility: hidden; padding-top: 0; padding-bottom: 0; }
@@ -563,15 +565,36 @@ body.cfpage .storylink.on { color: #fff; border-bottom-color: #d7ceb2; }
 @keyframes panein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #overview.story > section.card.cur { animation: none; } #overview.story > section.card.leaving { transition: none; } }
 body.cfpage .hsside, body.cfpage .famleft { top: calc(var(--hdr, 80px) + 16px) !important; }
-body.cfpage #overview.story > section.card.cur { min-height: calc(100vh - var(--hdr, 140px) - 50px); }
+body.cfpage #overview.story > section.card.cur { min-height: calc(100vh - var(--hdr, 80px) - 2px); }
+#overview.cf > section#ov-title { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+#overview.cf > section#ov-title > h2 { margin-left: auto; margin-right: auto; }
 body.allpanes #overview.story > section.card { position: relative; height: auto; overflow: visible; visibility: visible; padding-top: 44px; padding-bottom: 48px; } /* test hook: show every pane */
 :is(#overview, #setup, #explore).cf .exbar .storyback { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); font: 700 15px var(--gro); padding: 11px 16px; }
+#overview.story > .exbar { position: fixed; bottom: 16px; right: max(16px, calc((100vw - 1180px) / 2)); margin: 0; z-index: 25; }
+body.cfpage main { padding-bottom: 0; }
+#overview.story > section.card { padding-bottom: 84px; } /* room for the floating Back/Next bar */
+/* compact panes: each pane fits one laptop screen where it can */
+#overview.story > section.card { padding-top: 26px; padding-bottom: 76px; gap: 12px; }
+#overview.story > section#ov-title { padding-top: 0; padding-bottom: 60px; }
+#ov-triangulations .ovcol.tri, #ov-adjacent .ovcol.tri { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 8px; align-content: start; }
+#ov-triangulations .ovcol.tri > h3, #ov-triangulations .ovcol.tri > .graphwrap { grid-column: 1 / -1; }
+#ov-triangulations .ovcol.tri > .cubebox { grid-column: 1; grid-row: 3 / span 3; align-self: start; }
+#ov-triangulations .ovcol.tri > .ovinfo, #ov-triangulations .ovcol.tri > p.hint, #ov-triangulations .ovcol.tri > .gobtn { grid-column: 2; align-self: start; }
+#ov-triangulations .ovcol.tri > .gobtn { justify-self: start; }
+#ov-adjacent .ovcol.tri > h3 { grid-column: 1 / -1; grid-row: 1; } #ov-adjacent .ovcol.tri > .exrow { grid-column: 1 / -1; grid-row: 3; }
+#ov-adjacent .ovcol.tri > .cubebox { grid-column: 1; grid-row: 2; }
+#ov-adjacent .ovcol.tri > .ovinfo { grid-column: 2; grid-row: 2; align-self: center; font-size: 15px; line-height: 1.5; }
+#ov-adjacent .adjstacks { flex-direction: row; }
+#ov-adjacent .exrow { flex-wrap: nowrap; }
+.hsright { display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(var(--hdr, 80px) + 16px); }
+.hsright .hsside { position: static; }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>Permutation Flows Explorer</h1><nav id="storynav" class="storynav" aria-label="Panes of this page" hidden></nav></div>
-  <nav class="stages" aria-label="Stages">
+  <h1>Permutation Flows Explorer</h1>
+  <div class="navcol">
+    <nav class="stages" aria-label="Stages">
     <button type="button" id="tab-overview" aria-current="step">Introduction</button><span class="chev" aria-hidden="true">›</span>
     <button type="button" id="tab-example">Multiple inflows</button><span class="chev" aria-hidden="true">›</span>
     <button type="button" id="tab-graph">Graph</button><span class="chev" aria-hidden="true">›</span>
@@ -579,6 +602,8 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
     <button type="button" id="tab-object" disabled>Object</button><span class="chev" aria-hidden="true">›</span>
     <button type="button" id="tab-explore" disabled>Explore</button>
   </nav>
+    <nav id="storynav" class="storynav" aria-label="Panes of this page" hidden></nav>
+  </div>
 </header>
 <main>
   <div id="overview"></div>
@@ -2801,8 +2826,7 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
     root.appendChild(section('What is the interior structure of a flow polytope?', null, [
       el('p', { 'class': 'intro', text: 'Fix a framing. A maximal collection of pairwise coherent routes always has n + 1 = 4 routes, so it is a simplex, and these simplices tile the flow polytope with no overlaps: a unimodular triangulation, as in the work of Danilov, Karzanov and Koshevoy. Different framings give different triangulations of the same cube.' }),
       el('p', { 'class': 'intro' }, ['The ', el('b', { text: 'dual graph' }), ' of a triangulation has one node for each simplex, drawn at its centroid, and an edge joining two simplices whenever they share a facet (a triangle). Two simplices share a facet exactly when their collections of routes differ in a single route, and swapping that route for the other is a flip.']),
-      el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull the simplices apart' }), explode])]),
-      el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', id: 'ov-dual', checked: ov.dual ? '' : null, onchange: function (ev) { ov.dual = ev.target.checked; ovRedraw(); } }), ' Show the dual graph'])]),
+      el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull the simplices apart' }), explode]), el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', id: 'ov-dual', checked: ov.dual ? '' : null, onchange: function (ev) { ov.dual = ev.target.checked; ovRedraw(); } }), ' Show the dual graph'])]),
       el('div', { 'class': 'ovrow two' }, [column('planar'), column('twisted')])
     ], 'ov-triangulations'));
     // ---- adjacency of the dual graph, two drafts for the user to choose between
@@ -2859,7 +2883,7 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
         var E = ov.adjSel[mode], A = r.objs[E[0]], B = r.objs[E[1]];
         var aR = sortedRoutes(Dm, A), bR = sortedRoutes(Dm, B), shared = aR.filter(function (k) { return bR.indexOf(k) >= 0; });
         bigBox.textContent = '';
-        bigBox.appendChild(drawCube({ size: 250, pad: 30, tets: tets, sel: null, dual: dualEdges, dualSel: E, onDualEdge: function (a, b) { ov.adjSel[mode] = [a, b]; redraw(); }, label: 'the ' + mode + ' triangulation pulled apart, with its dual graph' }));
+        bigBox.appendChild(drawCube({ size: 230, pad: 10, scale: 0.46, tets: tets, sel: null, dual: dualEdges, dualSel: E, onDualEdge: function (a, b) { ov.adjSel[mode] = [a, b]; redraw(); }, label: 'the ' + mode + ' triangulation pulled apart, with its dual graph' }));
         // the chosen pair, put back together, sharing a triangle
         pairBox.textContent = '';
         pairBox.appendChild(drawCube({ size: 190, pad: 34, scale: 0.38, noExplode: true, tets: [tets[A.id], tets[B.id]], faces: [{ verts: shared.map(bitsOf), color: '#3d4650' }], hot: aR.concat(bR.filter(function (k) { return shared.indexOf(k) < 0; })), label: 'the two adjacent simplices' }));
@@ -2947,7 +2971,7 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
           var b = btn(t[1], function () { ov.hs.obj = t[0]; redraw(); }, kind === t[0]); b.id = 'ov-hs-obj-' + t[0]; return b; })));
         var nodeW = { clique: 190, vine: 290, grove: 270, pf: 310, if: 310 }[kind], nodeH = { clique: 130, vine: 170, grove: 250, pf: 96, if: 96 }[kind];
         var W = Math.max(520, stage.clientWidth || 700);
-        var Ly = layered(r.objs, W, Math.min(nodeW + 30, W / 2), nodeH + 60), pos = Ly.pos, H = Ly.H + nodeH + 30;
+        var Ly = layered(r.objs, W, Math.min(nodeW + 30, W / 2), nodeH + 46), pos = Ly.pos, H = Ly.H + nodeH + 16;
         Object.keys(pos).forEach(function (id) { pos[id] = [pos[id][0], pos[id][1] + nodeH / 2 + 14]; });
         stage.style.height = H + 'px';
         var es = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'hsedges', role: 'img', 'aria-label': 'Hasse diagram of the ' + mode + ' triangulation' });
@@ -2989,8 +3013,8 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
         }
       }
       ovRedrawers.push(redraw);
-      leftc.appendChild(top); leftc.appendChild(stage); leftc.appendChild(bottom);
-      box.appendChild(leftc); box.appendChild(side);
+      leftc.appendChild(stage); leftc.appendChild(bottom);
+      box.appendChild(leftc); box.appendChild(el('div', { 'class': 'hsright' }, [top, side]));
       setTimeout(redraw, 0); redraw();
       return box;
     }
@@ -3118,13 +3142,7 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
       familiesCard()
     ], 'ov-families'));
 
-    // ---- card C: what changes with several inflows (leads to the PS3 page)
-    root.appendChild(section('What if there are several inflows?', null, [
-      el('p', { 'class': 'intro', text: 'Here one unit of flow entered at vertex 0, so every route started at the same place. In the Pitman–Stanley graph PS₃, one unit enters at each of the vertices 0, 1 and 2. A lattice point is then a matching of three routes, and a simplex also records how the routes from different inflows interleave: a shuffle.' }),
-      el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-next-ps', onclick: function () { go('example'); } }, ['See three inflows: PS₃ →']),
-        el('button', { type: 'button', 'class': 'linkbtn', id: 'btn-start', onclick: function () { go('graph'); } }, ['or skip ahead and build your own graph'])])
-    ], 'ov-general'));
-    storyPager(root, 'oru', [['ov-title', 'Polytope'], ['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-framing', 'Framing'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-hasse', 'Order'], ['ov-families', 'Objects'], ['ov-general', 'More inflows']],
+    storyPager(root, 'oru', [['ov-title', 'Polytope'], ['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-framing', 'Framing'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-hasse', 'Order'], ['ov-families', 'Objects']],
       ['Next: Multiple inflows →', function () { go('example'); }]);
   }
   // one pane at a time: the strip under the header names every pane of the story and marks the current one;
@@ -3175,8 +3193,8 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
     }
     mark();
   }
-  // flipping panes by scrolling past an edge. A flip needs the page to have rested at that edge for a moment (so a scroll that
-  // just reached the end does not carry on into the next pane) and a deliberate push past it; then a short pause before the next.
+  // flipping panes by scrolling past an edge: any scroll on past the bottom (or top) flips at once; after a flip, further
+  // flips wait a moment so the rest of the same scroll cannot skip a second pane.
   var pagerStep = null, edge = { dir: 0, since: 0, push: 0, lock: 0 };
   function atEdge(dir) { var de = document.documentElement; return dir > 0 ? window.scrollY + window.innerHeight >= de.scrollHeight - 2 : window.scrollY <= 1; }
   function innerScrolls(t, dy) {
@@ -3190,10 +3208,9 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
     if (state.stage !== 'overview' || !pagerStep || !document.getElementById('overview').classList.contains('story')) return;
     var now = performance.now();
     if (now < edge.lock || innerScrolls(target, dir) || !atEdge(dir)) { edge.dir = 0; edge.push = 0; return; }
-    if (edge.dir !== dir) { edge.dir = dir; edge.since = now; edge.push = 0; return; }
-    if (now - edge.since < 250) return;
+    if (edge.dir !== dir) { edge.dir = dir; edge.since = now; edge.push = 0; }
     edge.push += amount;
-    if (edge.push > 140) { edge.dir = 0; edge.push = 0; if (pagerStep(dir)) edge.lock = now + 900; }
+    if (edge.push > 30) { edge.dir = 0; edge.push = 0; if (pagerStep(dir)) edge.lock = now + 900; }
   }
   window.addEventListener('wheel', function (ev) { if (ev.ctrlKey) return; var dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : 1); if (dy) edgePush(dy > 0 ? 1 : -1, Math.abs(dy), ev.target); }, { passive: true });
   var touchY = null, touchEdge = { '1': false, '-1': false };

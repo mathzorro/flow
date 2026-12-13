@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
   await p.click('#ov-go-twisted'); await p.waitForTimeout(300);
   const cur = await p.evaluate(() => [window.__pf.state.stage, window.__pf.state.mode, window.__pf.state.result.objs.length]);
   await p.click('#tab-overview'); await p.waitForTimeout(200);
-  await p.click('#btn-start'); const st = await p.evaluate(() => window.__pf.state.stage);
+  await p.click('#tab-graph'); const st = await p.evaluate(() => window.__pf.state.stage);
   console.log(cur, st, errs);
   await b.close();
 })();

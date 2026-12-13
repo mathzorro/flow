@@ -545,15 +545,17 @@ body.cfpage nav.stages .chev { color: rgba(255,255,255,.7); }
 /* sticky header; under the stage navigation, a strip naming the panes of the story page */
 body.cfpage header.top { position: sticky; top: 0; z-index: 30; }
 .storynav[hidden] { display: none !important; }
-body.cfpage .brand { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
-body.cfpage header.top { flex-wrap: nowrap; } body.cfpage header.top nav.stages { flex: 0 0 auto; }
+body.cfpage header.top { flex-wrap: nowrap; align-items: center; } body.cfpage header.top h1 { margin: 0; }
+body.cfpage .navcol { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+body.cfpage .navcol nav.stages { margin-left: 0; }
 @media (max-width: 1000px) { body.cfpage header.top { flex-wrap: wrap; } }
-body.cfpage .storynav { display: flex; flex-wrap: wrap; gap: 0 2px; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
+body.cfpage .storynav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0; padding-right: 4px; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
 body.cfpage .storylink { background: transparent; border: 0; border-bottom: 1.5px solid transparent; color: rgba(255,255,255,.6); font: 400 13px/1.4 'Archivo', 'Helvetica Neue', Arial, sans-serif; padding: 1px 5px 1px; cursor: pointer; }
-body.cfpage .storylink:first-child { padding-left: 0; }
+body.cfpage .storylink + .storylink::before { content: '•'; color: rgba(255,255,255,.4); margin: 0 6px 0 -1px; display: inline-block; border: 0; }
+body.cfpage .storylink:last-child { padding-right: 0; }
 body.cfpage .storylink:hover { color: #fff; }
 body.cfpage .storylink.done { color: rgba(255,255,255,.82); }
-body.cfpage .storylink.on { color: #fff; border-bottom-color: #d7ceb2; }
+body.cfpage .storylink.on { color: #fff; text-decoration: underline; text-decoration-color: #d7ceb2; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 /* one pane at a time; the others keep their width (so drawings measure correctly) but take no space */
 #overview.story { position: relative; }
 #overview.story > section.card:not(.cur) { position: absolute; top: 0; left: 0; right: 0; height: 0; overflow: hidden; visibility: hidden; padding-top: 0; padding-bottom: 0; }
@@ -563,15 +565,36 @@ body.cfpage .storylink.on { color: #fff; border-bottom-color: #d7ceb2; }
 @keyframes panein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #overview.story > section.card.cur { animation: none; } #overview.story > section.card.leaving { transition: none; } }
 body.cfpage .hsside, body.cfpage .famleft { top: calc(var(--hdr, 80px) + 16px) !important; }
-body.cfpage #overview.story > section.card.cur { min-height: calc(100vh - var(--hdr, 140px) - 50px); }
+body.cfpage #overview.story > section.card.cur { min-height: calc(100vh - var(--hdr, 80px) - 2px); }
+#overview.cf > section#ov-title { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+#overview.cf > section#ov-title > h2 { margin-left: auto; margin-right: auto; }
 body.allpanes #overview.story > section.card { position: relative; height: auto; overflow: visible; visibility: visible; padding-top: 44px; padding-bottom: 48px; } /* test hook: show every pane */
 :is(#overview, #setup, #explore).cf .exbar .storyback { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); font: 700 15px var(--gro); padding: 11px 16px; }
+#overview.story > .exbar { position: fixed; bottom: 16px; right: max(16px, calc((100vw - 1180px) / 2)); margin: 0; z-index: 25; }
+body.cfpage main { padding-bottom: 0; }
+#overview.story > section.card { padding-bottom: 84px; } /* room for the floating Back/Next bar */
+/* compact panes: each pane fits one laptop screen where it can */
+#overview.story > section.card { padding-top: 26px; padding-bottom: 76px; gap: 12px; }
+#overview.story > section#ov-title { padding-top: 0; padding-bottom: 60px; }
+#ov-triangulations .ovcol.tri, #ov-adjacent .ovcol.tri { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 8px; align-content: start; }
+#ov-triangulations .ovcol.tri > h3, #ov-triangulations .ovcol.tri > .graphwrap { grid-column: 1 / -1; }
+#ov-triangulations .ovcol.tri > .cubebox { grid-column: 1; grid-row: 3 / span 3; align-self: start; }
+#ov-triangulations .ovcol.tri > .ovinfo, #ov-triangulations .ovcol.tri > p.hint, #ov-triangulations .ovcol.tri > .gobtn { grid-column: 2; align-self: start; }
+#ov-triangulations .ovcol.tri > .gobtn { justify-self: start; }
+#ov-adjacent .ovcol.tri > h3 { grid-column: 1 / -1; grid-row: 1; } #ov-adjacent .ovcol.tri > .exrow { grid-column: 1 / -1; grid-row: 3; }
+#ov-adjacent .ovcol.tri > .cubebox { grid-column: 1; grid-row: 2; }
+#ov-adjacent .ovcol.tri > .ovinfo { grid-column: 2; grid-row: 2; align-self: center; font-size: 15px; line-height: 1.5; }
+#ov-adjacent .adjstacks { flex-direction: row; }
+#ov-adjacent .exrow { flex-wrap: nowrap; }
+.hsright { display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(var(--hdr, 80px) + 16px); }
+.hsright .hsside { position: static; }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><h1>Permutation Flows Explorer</h1><nav id="storynav" class="storynav" aria-label="Panes of this page" hidden></nav></div>
-  <nav class="stages" aria-label="Stages">
+  <h1>Permutation Flows Explorer</h1>
+  <div class="navcol">
+    <nav class="stages" aria-label="Stages">
     <button type="button" id="tab-overview" aria-current="step">Introduction</button><span class="chev" aria-hidden="true">›</span>
     <button type="button" id="tab-example">Multiple inflows</button><span class="chev" aria-hidden="true">›</span>
     <button type="button" id="tab-graph">Graph</button><span class="chev" aria-hidden="true">›</span>
@@ -579,6 +602,8 @@ body.allpanes #overview.story > section.card { position: relative; height: auto;
     <button type="button" id="tab-object" disabled>Object</button><span class="chev" aria-hidden="true">›</span>
     <button type="button" id="tab-explore" disabled>Explore</button>
   </nav>
+    <nav id="storynav" class="storynav" aria-label="Panes of this page" hidden></nav>
+  </div>
 </header>
 <main>
   <div id="overview"></div>

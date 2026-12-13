@@ -1659,8 +1659,7 @@
     root.appendChild(section('What is the interior structure of a flow polytope?', null, [
       el('p', { 'class': 'intro', text: 'Fix a framing. A maximal collection of pairwise coherent routes always has n + 1 = 4 routes, so it is a simplex, and these simplices tile the flow polytope with no overlaps: a unimodular triangulation, as in the work of Danilov, Karzanov and Koshevoy. Different framings give different triangulations of the same cube.' }),
       el('p', { 'class': 'intro' }, ['The ', el('b', { text: 'dual graph' }), ' of a triangulation has one node for each simplex, drawn at its centroid, and an edge joining two simplices whenever they share a facet (a triangle). Two simplices share a facet exactly when their collections of routes differ in a single route, and swapping that route for the other is a flip.']),
-      el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull the simplices apart' }), explode])]),
-      el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', id: 'ov-dual', checked: ov.dual ? '' : null, onchange: function (ev) { ov.dual = ev.target.checked; ovRedraw(); } }), ' Show the dual graph'])]),
+      el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull the simplices apart' }), explode]), el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', id: 'ov-dual', checked: ov.dual ? '' : null, onchange: function (ev) { ov.dual = ev.target.checked; ovRedraw(); } }), ' Show the dual graph'])]),
       el('div', { 'class': 'ovrow two' }, [column('planar'), column('twisted')])
     ], 'ov-triangulations'));
     // ---- adjacency of the dual graph, two drafts for the user to choose between
@@ -1717,7 +1716,7 @@
         var E = ov.adjSel[mode], A = r.objs[E[0]], B = r.objs[E[1]];
         var aR = sortedRoutes(Dm, A), bR = sortedRoutes(Dm, B), shared = aR.filter(function (k) { return bR.indexOf(k) >= 0; });
         bigBox.textContent = '';
-        bigBox.appendChild(drawCube({ size: 250, pad: 30, tets: tets, sel: null, dual: dualEdges, dualSel: E, onDualEdge: function (a, b) { ov.adjSel[mode] = [a, b]; redraw(); }, label: 'the ' + mode + ' triangulation pulled apart, with its dual graph' }));
+        bigBox.appendChild(drawCube({ size: 230, pad: 10, scale: 0.46, tets: tets, sel: null, dual: dualEdges, dualSel: E, onDualEdge: function (a, b) { ov.adjSel[mode] = [a, b]; redraw(); }, label: 'the ' + mode + ' triangulation pulled apart, with its dual graph' }));
         // the chosen pair, put back together, sharing a triangle
         pairBox.textContent = '';
         pairBox.appendChild(drawCube({ size: 190, pad: 34, scale: 0.38, noExplode: true, tets: [tets[A.id], tets[B.id]], faces: [{ verts: shared.map(bitsOf), color: '#3d4650' }], hot: aR.concat(bR.filter(function (k) { return shared.indexOf(k) < 0; })), label: 'the two adjacent simplices' }));
@@ -1805,7 +1804,7 @@
           var b = btn(t[1], function () { ov.hs.obj = t[0]; redraw(); }, kind === t[0]); b.id = 'ov-hs-obj-' + t[0]; return b; })));
         var nodeW = { clique: 190, vine: 290, grove: 270, pf: 310, if: 310 }[kind], nodeH = { clique: 130, vine: 170, grove: 250, pf: 96, if: 96 }[kind];
         var W = Math.max(520, stage.clientWidth || 700);
-        var Ly = layered(r.objs, W, Math.min(nodeW + 30, W / 2), nodeH + 60), pos = Ly.pos, H = Ly.H + nodeH + 30;
+        var Ly = layered(r.objs, W, Math.min(nodeW + 30, W / 2), nodeH + 46), pos = Ly.pos, H = Ly.H + nodeH + 16;
         Object.keys(pos).forEach(function (id) { pos[id] = [pos[id][0], pos[id][1] + nodeH / 2 + 14]; });
         stage.style.height = H + 'px';
         var es = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'hsedges', role: 'img', 'aria-label': 'Hasse diagram of the ' + mode + ' triangulation' });
@@ -1847,8 +1846,8 @@
         }
       }
       ovRedrawers.push(redraw);
-      leftc.appendChild(top); leftc.appendChild(stage); leftc.appendChild(bottom);
-      box.appendChild(leftc); box.appendChild(side);
+      leftc.appendChild(stage); leftc.appendChild(bottom);
+      box.appendChild(leftc); box.appendChild(el('div', { 'class': 'hsright' }, [top, side]));
       setTimeout(redraw, 0); redraw();
       return box;
     }
@@ -1976,13 +1975,7 @@
       familiesCard()
     ], 'ov-families'));
 
-    // ---- card C: what changes with several inflows (leads to the PS3 page)
-    root.appendChild(section('What if there are several inflows?', null, [
-      el('p', { 'class': 'intro', text: 'Here one unit of flow entered at vertex 0, so every route started at the same place. In the Pitman–Stanley graph PS₃, one unit enters at each of the vertices 0, 1 and 2. A lattice point is then a matching of three routes, and a simplex also records how the routes from different inflows interleave: a shuffle.' }),
-      el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-next-ps', onclick: function () { go('example'); } }, ['See three inflows: PS₃ →']),
-        el('button', { type: 'button', 'class': 'linkbtn', id: 'btn-start', onclick: function () { go('graph'); } }, ['or skip ahead and build your own graph'])])
-    ], 'ov-general'));
-    storyPager(root, 'oru', [['ov-title', 'Polytope'], ['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-framing', 'Framing'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-hasse', 'Order'], ['ov-families', 'Objects'], ['ov-general', 'More inflows']],
+    storyPager(root, 'oru', [['ov-title', 'Polytope'], ['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-framing', 'Framing'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-hasse', 'Order'], ['ov-families', 'Objects']],
       ['Next: Multiple inflows →', function () { go('example'); }]);
   }
   // one pane at a time: the strip under the header names every pane of the story and marks the current one;
@@ -2033,8 +2026,8 @@
     }
     mark();
   }
-  // flipping panes by scrolling past an edge. A flip needs the page to have rested at that edge for a moment (so a scroll that
-  // just reached the end does not carry on into the next pane) and a deliberate push past it; then a short pause before the next.
+  // flipping panes by scrolling past an edge: any scroll on past the bottom (or top) flips at once; after a flip, further
+  // flips wait a moment so the rest of the same scroll cannot skip a second pane.
   var pagerStep = null, edge = { dir: 0, since: 0, push: 0, lock: 0 };
   function atEdge(dir) { var de = document.documentElement; return dir > 0 ? window.scrollY + window.innerHeight >= de.scrollHeight - 2 : window.scrollY <= 1; }
   function innerScrolls(t, dy) {
@@ -2048,10 +2041,9 @@
     if (state.stage !== 'overview' || !pagerStep || !document.getElementById('overview').classList.contains('story')) return;
     var now = performance.now();
     if (now < edge.lock || innerScrolls(target, dir) || !atEdge(dir)) { edge.dir = 0; edge.push = 0; return; }
-    if (edge.dir !== dir) { edge.dir = dir; edge.since = now; edge.push = 0; return; }
-    if (now - edge.since < 250) return;
+    if (edge.dir !== dir) { edge.dir = dir; edge.since = now; edge.push = 0; }
     edge.push += amount;
-    if (edge.push > 140) { edge.dir = 0; edge.push = 0; if (pagerStep(dir)) edge.lock = now + 900; }
+    if (edge.push > 30) { edge.dir = 0; edge.push = 0; if (pagerStep(dir)) edge.lock = now + 900; }
   }
   window.addEventListener('wheel', function (ev) { if (ev.ctrlKey) return; var dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : 1); if (dy) edgePush(dy > 0 ? 1 : -1, Math.abs(dy), ev.target); }, { passive: true });
   var touchY = null, touchEdge = { '1': false, '-1': false };
