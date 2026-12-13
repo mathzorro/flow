@@ -1139,7 +1139,7 @@
   function darken(hex, f) { return '#' + [0, 1, 2].map(function (q) { return ('0' + Math.round(parseInt(hex.substr(1 + 2 * q, 2), 16) * f).toString(16)).slice(-2); }).join(''); }
   function bitStr(b) { return b.join(''); }
   function tripStr(b) { return '(' + b.join(', ') + ')'; }
-  function ovState() { if (!state.ov) state.ov = { yaw: -0.62, pitch: 0.42, f: [0.7, 0.35, 0.55], hover: null, explode: 0.35, sel: { planar: null, twisted: null } }; return state.ov; }
+  function ovState() { if (!state.ov) state.ov = { yaw: -0.62, pitch: 0.42, f: [0.7, 0.35, 0.55], hover: null, explode: 0, explodeAdj: 0.35, sel: { planar: null, twisted: null } }; return state.ov; }
 
   // An edge of a convex polytope is hidden exactly when every facet containing it faces away from the viewer.
   // facets: [[normal, offset]] for normal . p <= offset; viewer direction from yaw and pitch.
@@ -1576,7 +1576,7 @@
       // two columns sized to come out about equal: everything you click on the left, the cube and the stack on the right
       el('div', { 'class': 'twgrid' }, [
         el('div', { 'class': 'ovcol' }, [twBtns, twGraph,
-          el('div', { 'class': 'twhead' }, [el('p', { 'class': 'hint twhint', text: 'Build a collection of four coherent routes based on your framing.' }), twVerdict]), twChips]),
+          el('div', { 'class': 'twhead' }, [el('p', { 'class': 'hint twhint' }, [el('span', { 'class': 'trytag', text: 'Try it' }), 'Build a collection of four coherent routes based on your framing.']), twVerdict]), twChips]),
         el('div', { 'class': 'ovcol tight' }, [twCube, twStack])
       ])
     ];
@@ -1584,9 +1584,11 @@
     // ---- card B: two framings, two triangulations
     var explode = el('input', { type: 'range', min: '0', max: '100', value: String(Math.round(ov.explode * 100)), id: 'ov-explode', 'aria-label': 'Pull the simplices apart',
       oninput: function (ev) { ov.explode = +ev.target.value / 100; syncExplode(); ovRedraw(); } });
-    var explode2 = el('input', { type: 'range', min: '0', max: '100', value: String(Math.round(ov.explode * 100)), id: 'ov-explode-adj', 'aria-label': 'Pull the simplices apart',
-      oninput: function (ev) { ov.explode = +ev.target.value / 100; syncExplode(); ovRedraw(); } });
-    function syncExplode() { [explode, explode2].forEach(function (inp) { var v = String(Math.round(ov.explode * 100)); if (inp.value !== v) inp.value = v; }); }
+    // the Adjacency pane has its own amount, pulled apart by default so its dual graph shows; the Triangulation pane starts closed
+    if (ov.explodeAdj == null) ov.explodeAdj = 0.35;
+    var explode2 = el('input', { type: 'range', min: '0', max: '100', value: String(Math.round(ov.explodeAdj * 100)), id: 'ov-explode-adj', 'aria-label': 'Pull the simplices apart',
+      oninput: function (ev) { ov.explodeAdj = +ev.target.value / 100; ovRedraw(); } });
+    function syncExplode() { var v = String(Math.round(ov.explode * 100)); if (explode.value !== v) explode.value = v; }
     function column(mode) {
       var Dm = D[mode], s = Dm.s, r = Dm.r, col = el('div', { 'class': 'ovcol tri fr-' + mode });
       var tets = r.objs.map(function (o) { return { id: o.id, color: Dm.color[o.id], verts: o.routeIds.map(function (rid) { return Dm.bits[rid]; }) }; });
@@ -1661,8 +1663,8 @@
     }
     root.appendChild(section('Coherent routes define faces of the flow polytope.', null, simplexPart, 'ov-coherence'));
     root.appendChild(section('A framing determines when two routes cross.', null, framingPart, 'ov-framing'));
-    root.appendChild(section('What is the interior structure of a flow polytope?', null, [
-      el('p', { 'class': 'intro', text: 'Fix a framing. A maximal collection of pairwise coherent routes always has n + 1 = 4 routes, so it is a simplex, and these simplices tile the flow polytope with no overlaps: a unimodular triangulation, as in the work of Danilov, Karzanov and Koshevoy. Different framings give different triangulations of the same cube.' }),
+    root.appendChild(section('A framing determines a triangulation.', null, [
+      el('p', { 'class': 'intro', text: 'Fix a framing. Danilov, Karzanov and Koshevoy proved that simplices determined by cliques provide a unimodular triangulation of the flow polytope. Different framings give different triangulations of the same cube.' }),
       el('p', { 'class': 'intro' }, ['The ', el('b', { text: 'dual graph' }), ' of a triangulation has one node for each simplex, drawn at its centroid, and an edge joining two simplices whenever they share a facet (a triangle). Two simplices share a facet exactly when their collections of routes differ in a single route, and swapping that route for the other is a flip.']),
       el('div', { 'class': 'row wrap' }, [el('label', { 'class': 'sl wide' }, [el('span', { text: 'Pull the simplices apart' }), explode]), el('label', { 'class': 'chk' }, [el('input', { type: 'checkbox', id: 'ov-dual', checked: ov.dual ? '' : null, onchange: function (ev) { ov.dual = ev.target.checked; ovRedraw(); } }), ' Show the dual graph'])]),
       el('div', { 'class': 'ovrow two' }, [column('planar'), column('twisted')])
@@ -1721,7 +1723,7 @@
         var E = ov.adjSel[mode], A = r.objs[E[0]], B = r.objs[E[1]];
         var aR = sortedRoutes(Dm, A), bR = sortedRoutes(Dm, B), shared = aR.filter(function (k) { return bR.indexOf(k) >= 0; });
         bigBox.textContent = '';
-        bigBox.appendChild(drawCube({ size: 230, pad: 10, scale: 0.46, tets: tets, sel: null, dual: dualEdges, dualSel: E, onDualEdge: function (a, b) { ov.adjSel[mode] = [a, b]; redraw(); }, label: 'the ' + mode + ' triangulation pulled apart, with its dual graph' }));
+        bigBox.appendChild(drawCube({ size: 230, pad: 10, scale: 0.46, explode: ov.explodeAdj, tets: tets, sel: null, dual: dualEdges, dualSel: E, onDualEdge: function (a, b) { ov.adjSel[mode] = [a, b]; redraw(); }, label: 'the ' + mode + ' triangulation pulled apart, with its dual graph' }));
         // the chosen pair, put back together, sharing a triangle
         pairBox.textContent = '';
         pairBox.appendChild(drawCube({ size: 190, pad: 34, scale: 0.38, noExplode: true, tets: [tets[A.id], tets[B.id]], faces: [{ verts: shared.map(bitsOf), color: '#3d4650' }], hot: aR.concat(bR.filter(function (k) { return shared.indexOf(k) < 0; })), label: 'the two adjacent simplices' }));
