@@ -2047,13 +2047,20 @@
     }
     return false;
   }
+  // Two motions to flip: one scroll gesture reaches the end of the pane, and only a new gesture that starts there
+  // (after a pause of 250 ms with no wheel events) flips to the next pane. Inertia from the flipping gesture never counts.
   function edgePush(dir, amount, target) {
     if (state.stage !== 'overview' || !pagerStep || !document.getElementById('overview').classList.contains('story')) return;
-    var now = performance.now();
-    if (now < edge.lock || innerScrolls(target, dir) || !atEdge(dir)) { edge.dir = 0; edge.push = 0; return; }
-    if (edge.dir !== dir) { edge.dir = dir; edge.since = now; edge.push = 0; }
+    var now = performance.now(), fresh = now - (edge.last || 0) > 250;
+    edge.last = now;
+    if (!edge.seen) edge.seen = { '1': false, '-1': false };
+    if (fresh) { edge.armed = edge.seen[String(dir)] && atEdge(dir) ? dir : 0; edge.push = 0; }
+    clearTimeout(edge.t);
+    if (now < edge.lock) { edge.seen = { '1': false, '-1': false }; return; }
+    edge.t = setTimeout(function () { edge.seen = { '1': atEdge(1), '-1': atEdge(-1) }; }, 150);
+    if (innerScrolls(target, dir) || edge.armed !== dir || !atEdge(dir)) { edge.push = 0; return; }
     edge.push += amount;
-    if (edge.push > 30) { edge.dir = 0; edge.push = 0; if (pagerStep(dir)) edge.lock = now + 900; }
+    if (edge.push > 30) { edge.push = 0; edge.armed = 0; if (pagerStep(dir)) { edge.lock = now + 900; edge.seen = { '1': false, '-1': false }; clearTimeout(edge.t); } }
   }
   window.addEventListener('wheel', function (ev) { if (ev.ctrlKey) return; var dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : 1); if (dy) edgePush(dy > 0 ? 1 : -1, Math.abs(dy), ev.target); }, { passive: true });
   var touchY = null, touchEdge = { '1': false, '-1': false };
@@ -2466,12 +2473,12 @@
     anim.run();
 
     // ---- card: faces. Pick route matchings; their convex hull is drawn, and the status line says clique or names the conflict
-    if (!P.fc) P.fc = { mode: 'planar', pick: [] };
+    if (!P.fc) P.fc = { mode: 'planar', pick: [], level: 'easy' };
     var FC = P.fc, fcGraph = el('div', { 'class': 'graphwrap' }), fcPoly = el('div', { 'class': 'cubebox' }), fcStack = el('div', { 'class': 'rmstack', id: 'ps-fc-stack' });
     var fcStatus = el('span', { 'class': 'twstatus', id: 'ps-fc-status' }), fcWhy = el('p', { 'class': 'fcwhy', id: 'ps-fc-why' });
     var fcChips = el('div', { 'class': 'routechips rmchips', role: 'group', 'aria-label': 'Pick route matchings' });
     var fcSeg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Framing' });
-    var fcEx = el('div', { 'class': 'row wrap fcex' });
+    var fcEx = el('div', { 'class': 'row wrap fcex' }), fcLevel = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Difficulty' });
     function fcExamples(mode) {
       var Dm = D[mode], keys = lattice.map(key3), out = {}, o = Dm.r.objs[Math.floor(Dm.r.objs.length / 2)];
       out.clique = o.rmIds.map(function (i) { return key3(Dm.pt[i]); });
@@ -2487,7 +2494,11 @@
     }
     function xs(i) { return 'x' + sub(i + 1); }
     function redrawFc() {
-      var Dm = D[FC.mode], r = Dm.r, conf = fcFirstConflict(Dm), n = FC.pick.length;
+      var Dm = D[FC.mode], r = Dm.r, easy = FC.level !== 'hard';
+      if (easy && fcFirstConflict(Dm)) FC.pick = []; // Easy mode never holds a conflict (e.g. after switching the framing)
+      var conf = fcFirstConflict(Dm), n = FC.pick.length;
+      fcLevel.textContent = '';
+      [['easy', 'Easy'], ['hard', 'Hard']].forEach(function (m) { var b = btn(m[1], function () { FC.level = m[0]; redrawFc(); }, (FC.level || 'easy') === m[0]); b.id = 'ps-fc-' + m[0]; fcLevel.appendChild(b); });
       fcSeg.textContent = '';
       [['planar', 'Planar framing'], ['length', 'Length framing']].forEach(function (m) {
         fcSeg.appendChild(btn(m[1], function () { FC.mode = m[0]; redrawFc(); }, FC.mode === m[0]));
@@ -2508,12 +2519,14 @@
       if (conf && conf.type === 'route') fcWhy.append('The ', el('b', { text: xs(conf.i) }), '-route of ', el('b', { 'class': 'mono', text: ptStr(conf.a) }), ' (solid) and the ', el('b', { text: xs(conf.j) }), '-route of ', el('b', { 'class': 'mono', text: ptStr(conf.b) }), ' (dashed) ' + (conf.ws.length > 1 ? 'share the path from vertex ' + conf.ws[0] + ' to vertex ' + conf.ws[conf.ws.length - 1] + ' and cross there.' : 'cross at vertex ' + conf.w + '.'));
       else if (conf) fcWhy.append('At ', el('b', { text: xs(conf.i) }), ' the route of ', el('b', { 'class': 'mono', text: ptStr(conf.a) }), ' (solid) is lower than the route of ', el('b', { 'class': 'mono', text: ptStr(conf.b) }), ' (dashed), but at ', el('b', { text: xs(conf.j) }), ' it is higher. No two routes cross, yet the two inflows disagree on the order.');
       else if (n === 4) fcWhy.append('Every two of these route matchings are coherent, so their convex hull is a simplex of the ' + FC.mode + ' triangulation.');
-      else if (n) fcWhy.append('So far every two picks are coherent. The graph shows the routes of your last pick.');
-      else fcWhy.append('Click the route matchings below, or try an example.');
+      else if (n) fcWhy.append(easy ? 'Greyed-out route matchings are not coherent with your picks. The graph shows the routes of your last pick.' : 'So far every two picks are coherent. The graph shows the routes of your last pick.');
+      else fcWhy.append(easy ? 'Click a route matching below. Those not coherent with your picks are greyed out.' : 'Hard mode: nothing is greyed out. Click the route matchings below, or try an example.');
       // chips
       fcChips.querySelectorAll('button').forEach(function (b) {
         var k = b.getAttribute('data-k'), on = FC.pick.indexOf(k) >= 0, bad = conf && (k === conf.a || k === conf.b);
         b.classList.toggle('on', on); b.classList.toggle('bad', !!bad);
+        var blocked = easy && !on && FC.pick.some(function (q) { return psConflict(Dm, q, k); });
+        b.classList.toggle('blocked', blocked); b.disabled = blocked;
         b.replaceChild(rmGlyph(Dm, k), b.firstChild); // the same integer flow splits into routes differently in each framing
       });
       // the picks, and their hull in the polytope
@@ -2528,7 +2541,7 @@
       // examples for this framing
       fcEx.textContent = ''; var ex = fcExamples(FC.mode);
       fcEx.appendChild(el('span', { 'class': 'optlab', text: 'Examples' }));
-      [['clique', 'A clique'], ['route', 'A route conflict'], ['inflow', 'An inflow conflict']].forEach(function (E) {
+      [['clique', 'A clique'], ['route', 'A route conflict'], ['inflow', 'An inflow conflict']].filter(function (E) { return !easy || E[0] === 'clique'; }).forEach(function (E) {
         var b2 = el('button', { type: 'button', 'class': 'ghost', id: 'ps-fc-ex-' + E[0], onclick: function () { FC.pick = ex[E[0]].slice(); redrawFc(); } }, [E[1]]);
         if (!ex[E[0]]) b2.disabled = true;
         fcEx.appendChild(b2);
@@ -2545,15 +2558,60 @@
     });
     psRedrawers.push(redrawFc);
     root.appendChild(section('Coherent route matchings define faces of the flow polytope.', null, [
-      el('p', { 'class': 'intro' }, ['A full-dimensional simplex has n+1 = 4 vertices, and now every vertex is a route matching. A collection of route matchings is a ', el('b', { text: 'clique' }), ' when every two of them are coherent. Two route matchings can fail in two ways: a ', el('b', { text: 'route conflict' }), ', when a route of one crosses a route of the other, or an ', el('b', { text: 'inflow conflict' }), ', when no routes cross but two inflows order them differently.']),
+      el('p', { 'class': 'intro' }, ['A full-dimensional simplex has n+1 = 4 vertices, and now every vertex is a route matching. A collection of route matchings is a ', el('b', { text: 'clique' }), ' when every two of them are coherent. In Easy mode, the route matchings that are not coherent with your picks are greyed out. The next pane explains what can go wrong; then come back and try Hard mode.']),
       el('div', { 'class': 'twgrid' }, [
-        el('div', { 'class': 'ovcol' }, [el('div', { 'class': 'row wrap' }, [fcSeg]), fcGraph,
+        el('div', { 'class': 'ovcol' }, [el('div', { 'class': 'row wrap' }, [fcSeg, fcLevel]), fcGraph,
           el('div', { 'class': 'twhead' }, [el('p', { 'class': 'hint twhint' }, [el('span', { 'class': 'trytag', text: 'Try it' }), 'Build a clique of four route matchings.']), fcStatus]),
           fcWhy, fcChips, fcEx]),
         el('div', { 'class': 'ovcol tight' }, [fcPoly, fcStack])
       ])
     ], 'ps-faces'));
     redrawFc();
+
+    // ---- Coherence: the definition, with one example of each case, then back to the clique game on Hard mode
+    if (!P.coh) P.coh = { mode: 'planar' };
+    var COH = P.coh, cohSeg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'Framing' }), cohRow = el('div', { 'class': 'cohrow' });
+    function cohExamples(Dm) {
+      var keys = lattice.map(key3), out = {}, best = -1;
+      for (var a = 0; a < keys.length; a++) for (var b = a + 1; b < keys.length; b++) {
+        var c = psConflict(Dm, keys[a], keys[b]);
+        if (c) { if (!out[c.type]) out[c.type] = [keys[a], keys[b]]; continue; }
+        var A = psRoutesOf(Dm, keys[a]), B = psRoutesOf(Dm, keys[b]), diff = A.filter(function (rid, i) { return rid !== B[i]; }).length;
+        if (diff > best) { best = diff; out.ok = [keys[a], keys[b]]; }
+      }
+      return out;
+    }
+    function redrawCoh() {
+      var Dm = D[COH.mode], r = Dm.r, ex = cohExamples(Dm);
+      cohSeg.textContent = '';
+      [['planar', 'Planar framing'], ['length', 'Length framing']].forEach(function (m) { var b = btn(m[1], function () { COH.mode = m[0]; redrawCoh(); }, COH.mode === m[0]); b.id = 'ps-coh-' + m[0]; cohSeg.appendChild(b); });
+      cohRow.textContent = '';
+      [['ok', 'Coherent'], ['route', 'Route conflict'], ['inflow', 'Inflow conflict']].forEach(function (E) {
+        var pr = ex[E[0]]; if (!pr) return;
+        var a = pr[0], b = pr[1], c = psConflict(Dm, a, b), A = psRoutesOf(Dm, a), B = psRoutesOf(Dm, b), lanes = [], ring = null;
+        var g = drawGraph(Dm.s, null, { xpalette: PS_X }); g.removeAttribute('height'); g.setAttribute('width', '100%');
+        if (!c) [0, 1, 2].forEach(function (i) { lanes.push({ rid: A[i], color: PS_X['x' + (i + 1)] }); lanes.push({ rid: B[i], color: PS_X['x' + (i + 1)], dash: true }); });
+        else if (c.type === 'route') { lanes = [{ rid: c.ra, color: PS_X[r.routes[c.ra].x] }, { rid: c.rb, color: PS_X[r.routes[c.rb].x], dash: true }]; ring = c.ws; }
+        else [c.i, c.j].forEach(function (i) { lanes.push({ rid: A[i], color: PS_X['x' + (i + 1)] }); lanes.push({ rid: B[i], color: PS_X['x' + (i + 1)], dash: true }); });
+        psRouteLanes(g, r, lanes, ring);
+        var why = !c ? ['No route of ', el('b', { 'class': 'mono', text: ptStr(a) }), ' (solid) crosses a route of ', el('b', { 'class': 'mono', text: ptStr(b) }), ' (dashed), and at every inflow the solid route is weakly lower. They are coherent.']
+          : c.type === 'route' ? ['The x' + sub(c.i + 1) + '-route of ', el('b', { 'class': 'mono', text: ptStr(a) }), ' (solid) and the x' + sub(c.j + 1) + '-route of ', el('b', { 'class': 'mono', text: ptStr(b) }), ' (dashed) ' + (c.ws.length > 1 ? 'share the path from vertex ' + c.ws[0] + ' to vertex ' + c.ws[c.ws.length - 1] + ' and cross there.' : 'cross at vertex ' + c.w + '.')]
+          : ['No routes cross. But at x' + sub(c.i + 1) + ' the route of ', el('b', { 'class': 'mono', text: ptStr(a) }), ' (solid) is lower, while at x' + sub(c.j + 1) + ' the route of ', el('b', { 'class': 'mono', text: ptStr(b) }), ' (dashed) is lower.'];
+        cohRow.appendChild(el('div', { 'class': 'cohcard', id: 'ps-coh-ex-' + E[0] }, [el('h4', { 'class': c ? 'bad' : 'ok', text: E[1] }), el('div', { 'class': 'graphwrap' }, [g]),
+          el('div', { 'class': 'psclique' }, [a, b].map(function (k, i) { return el('div', { 'class': 'rmpick' }, [el('span', { 'class': 'hint', text: i ? 'dashed' : 'solid' }), rmGlyph(Dm, k, { scale: 1.1 }), el('span', { 'class': 'mono', text: ptStr(k) })]); })),
+          el('p', {}, why)]));
+      });
+    }
+    psRedrawers.push(redrawCoh);
+    root.appendChild(section('When are two route matchings coherent?', null, [
+      el('p', { 'class': 'intro' }, ['Two route matchings P and Q are ', el('b', { text: 'route coherent' }), ' when all of their routes together are coherent: no route of P crosses a route of Q. Otherwise they have a ', el('b', { text: 'route conflict' }), '. They have an ', el('b', { text: 'inflow conflict' }), ' between inflows x and x′ when P’s route from x is lower than Q’s, but Q’s route from x′ is lower than P’s. They are ', el('b', { text: 'coherent' }), ' when they have neither.']),
+      el('div', { 'class': 'row wrap' }, [cohSeg]), cohRow,
+      el('div', { 'class': 'row wrap cohgo' }, [el('button', { type: 'button', 'class': 'primary', id: 'ps-coh-hard', onclick: function () {
+        FC.level = 'hard'; FC.pick = []; redrawFc();
+        var lk = document.querySelector('#storynav .storylink[data-pane="ps-faces"]'); if (lk) lk.click();
+      } }, ['← Play the clique game on Hard mode']), el('span', { 'class': 'hint', text: 'In Hard mode nothing is greyed out: you have to spot the conflicts yourself.' })])
+    ], 'ps-coh'));
+    redrawCoh();
 
     // ---- Triangulation: two framings side by side; cells (permutation flows) or simplices (cliques)
     var viewSeg = el('div', { 'class': 'seg', role: 'group', 'aria-label': 'What to show' }, [
@@ -2705,7 +2763,7 @@
       el('p', { 'class': 'intro', text: 'Every framed graph and netflow vector works the same way: permutation flows give a subdivision into cells, counted by the Kostant partition function, and permutation flow shuffles refine it to a triangulation, counted by the Lidskii formula. Orienting the flips gives the weak order on each.' }),
       el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-start-ps', onclick: function () { go('graph'); } }, ['Start: choose a graph →'])])
     ], 'ps-build'));
-    storyPager(root, 'ps', [['ps-graph', 'Polytope'], ['ps-faces', 'Faces'], ['ps-tri', 'Triangulation'], ['ps-weak', 'Weak Order'], ['ps-comb', 'Combinatorics'], ['ps-build', 'Build your own']], ['Next: Build your own graph →', function () { go('graph'); }]);
+    storyPager(root, 'ps', [['ps-graph', 'Polytope'], ['ps-faces', 'Faces'], ['ps-coh', 'Coherence'], ['ps-tri', 'Triangulation'], ['ps-weak', 'Weak Order'], ['ps-comb', 'Combinatorics'], ['ps-build', 'Build your own']], ['Next: Build your own graph →', function () { go('graph'); }]);
   }
   function layered(items, W, gapX, gapY, rankOf) {
     var rows = {}, maxR = 0, pos = {}, xOf = {}, byId = {}, memo = {};

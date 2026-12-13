@@ -656,6 +656,16 @@ body.cfpage main { padding-bottom: 0; }
 .sigbox { fill: #fff; stroke-width: 2; }
 .sigval { font: 700 11px var(--mono); fill: #222; }
 .psgrove { flex-wrap: wrap; }
+/* Multiple inflows: Easy mode greys out route matchings; the Coherence pane */
+.routechips.rmchips .rchip.blocked { opacity: .3; cursor: not-allowed; }
+#overview.cf > section#ps-coh { --field: #8b5a42; --on: #fff; --onsoft: rgba(255,255,255,.86); }
+.cohrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+@media (max-width: 1000px) { .cohrow { grid-template-columns: 1fr; } }
+.cohcard { background: #fff; color: #222; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.cohcard h4 { margin: 0; font: 800 19px 'Archivo', sans-serif; } .cohcard h4.ok { color: #24515c; } .cohcard h4.bad { color: #a3262a; }
+.cohcard p { margin: 0; font-size: 15px; line-height: 1.45; }
+.cohcard .psclique .rmpick { flex-direction: column; gap: 0; }
+.cohgo { margin-top: 16px; gap: 14px; align-items: center; } .cohgo .hint { color: var(--onsoft); }
 </style>
 </head>
 <body>

@@ -25,7 +25,9 @@ await p.click('#storynav .storylink[data-pane="ov-framing"]');await p.waitForTim
 await p.keyboard.press('ArrowRight');await p.waitForTimeout(350); if((await visible()).join()!=='ov-triangulations') errs.push('arrow key');
 // scrolling: a push past the bottom flips forward; one past the top flips back and lands at the end of the previous pane
 await p.mouse.move(700,500);
-const wheelTo=async(dy)=>{ const v0=(await visible()).join(); for(let k=0;k<60;k++){ await p.mouse.wheel(0,dy); await p.waitForTimeout(40); if(await p.$('#overview section.leaving')) break; if((await visible()).join()!==v0) break; } await p.waitForTimeout(700); };
+const gesture=async(dy,v0)=>{ for(let k=0;k<40;k++){ await p.mouse.wheel(0,dy); await p.waitForTimeout(40); if(await p.$('#overview section.leaving')) return true; if((await visible()).join()!==v0) return true; } return false; };
+// two motions: one long gesture reaches the edge and must not flip; after a pause, a second gesture flips
+const wheelTo=async(dy)=>{ const v0=(await visible()).join(); if(await gesture(dy,v0)) errs.push('flipped in one motion'); await p.waitForTimeout(400); if(!(await gesture(dy,v0))) errs.push('second motion did not flip'); await p.waitForTimeout(700); };
 await wheelTo(120); if((await visible()).join()!=='ov-adjacent') errs.push('wheel down: '+(await visible()));
 await wheelTo(-120); const vv=await visible(); if(vv.join()!=='ov-triangulations') errs.push('wheel up: '+vv);
 else { const atEnd=await p.evaluate(()=>scrollY+innerHeight>=document.documentElement.scrollHeight-3); if(!atEnd) errs.push('wheel up did not land at the end'); }
@@ -34,9 +36,9 @@ if(bg!=='rgb(34, 34, 34)'||bb!=='rgb(215, 206, 178)') errs.push('bar colours '+b
 await p.click('#storynav .storylink[data-pane="ov-families"]');await p.waitForTimeout(350);
 await p.click('.storynext');await p.waitForTimeout(600);
 const n2=await p.$$eval('#storynav .storylink',x=>x.map(b=>b.textContent));
-if(n2.join('|')!=='Polytope|Faces|Triangulation|Weak Order|Combinatorics|Build your own') errs.push('ps strip '+n2.join('|'));
+if(n2.join('|')!=='Polytope|Faces|Coherence|Triangulation|Weak Order|Combinatorics|Build your own') errs.push('ps strip '+n2.join('|'));
 if((await visible()).join()!=='ps-graph') errs.push('ps start '+(await visible()));
-for(let i=0;i<5;i++){await p.click('.storynext');await p.waitForTimeout(400);}
+for(let i=0;i<6;i++){await p.click('.storynext');await p.waitForTimeout(400);}
 if(!/Build your own graph/.test(await p.textContent('.storynext'))) errs.push('ps last next');
 await p.click('.storynext');await p.waitForTimeout(600);
 if(!(await p.isHidden('#storynav'))) errs.push('strip shown off the story pages');

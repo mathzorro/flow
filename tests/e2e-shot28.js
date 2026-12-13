@@ -6,7 +6,7 @@ const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('
 await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(500);
 await p.click('#tab-example');await p.waitForTimeout(600);
 const names=await p.$$eval('#storynav .storylink',x=>x.map(b=>b.textContent));
-if(names.join('|')!=='Polytope|Faces|Triangulation|Weak Order|Combinatorics|Build your own') errs.push('strip '+names.join('|'));
+if(names.join('|')!=='Polytope|Faces|Coherence|Triangulation|Weak Order|Combinatorics|Build your own') errs.push('strip '+names.join('|'));
 await p.click('#storynav .storylink[data-pane="ps-tri"]');await p.waitForTimeout(500);
 if(await p.$eval('#ps-explode',e=>e.value)!=='0') errs.push('explode not 0');
 await p.screenshot({path:'/tmp/ps-tri0.png'});
