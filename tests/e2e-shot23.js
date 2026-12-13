@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const p=await b.newPage({viewport:{width:1400,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(600);
+await p.goto('file://'+__dirname+'/../index.html');await p.evaluate(()=>document.body.classList.add('allpanes'));await p.waitForTimeout(600);
 await p.addStyleTag({content:'.exbar{display:none!important}'});
 if(!(await p.$('#ov-families'))) errs.push('no objects card');
 for (const m of ['planar','twisted']) {

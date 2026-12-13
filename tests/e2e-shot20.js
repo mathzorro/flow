@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const p=await b.newPage({viewport:{width:1400,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(600);await p.click('#ov-play');
+await p.goto('file://'+__dirname+'/../index.html');await p.evaluate(()=>document.body.classList.add('allpanes'));await p.waitForTimeout(600);await p.click('#ov-play');
 for (const k of ['000','100','110']) await p.click('.pairchips [data-bits="'+k+'"]');
 await p.locator('#ov-tw-verdict').scrollIntoViewIfNeeded();
 // drag edge e1b (t1) near vertex 1 downward: should twist vertex 1 (in side)

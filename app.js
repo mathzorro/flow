@@ -756,9 +756,10 @@
     document.getElementById('setup').hidden = st !== 'setup';
     document.getElementById('explore').hidden = st !== 'explore';
     document.getElementById('overview').hidden = st !== 'overview';
+    var sn = document.getElementById('storynav'); if (sn) { sn.textContent = ''; sn.hidden = true; } document.getElementById('overview').classList.remove('story');
     document.body.classList.add('cfpage'); ['overview', 'setup', 'explore'].forEach(function (id) { document.getElementById(id).classList.add('cf'); }); // colour-field style on every page
     if (st === 'setup') renderSetup(); else if (st === 'overview') renderOverview(); else renderExplore();
-    updateNav();
+    updateNav(); setHdr();
   }
 
 
@@ -1982,14 +1983,59 @@
       el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-next-ps', onclick: function () { go('example'); } }, ['See three inflows: PS₃ →']),
         el('button', { type: 'button', 'class': 'linkbtn', id: 'btn-start', onclick: function () { go('graph'); } }, ['or skip ahead and build your own graph'])])
     ], 'ov-general'));
-    root.appendChild(exampleBar([['Next: Multiple inflows →', function () { go('example'); }, 'primary']]));
+    storyPager(root, 'oru', [['ov-title', 'Polytope'], ['ov-flows', 'Flows'], ['ov-coherence', 'Simplices'], ['ov-framing', 'Framing'], ['ov-triangulations', 'Interior'], ['ov-adjacent', 'Adjacency'], ['ov-hasse', 'Order'], ['ov-families', 'Objects'], ['ov-general', 'More inflows']],
+      ['Next: Multiple inflows →', function () { go('example'); }]);
   }
-  // the bar at the bottom of the two example pages: one button to the next page
-  function exampleBar(buttons) {
-    return el('div', { 'class': 'sumbar exbar', role: 'region', 'aria-label': 'Next page' }, [
-      el('div', { 'class': 'sumgo' }, buttons.map(function (B) { return el('button', { type: 'button', 'class': B[2], onclick: function () { B[1](); window.scrollTo(0, 0); } }, [B[0]]); }))
-    ]);
+  // one pane at a time: the strip under the header names every pane of the story and marks the current one;
+  // the bottom bar steps back and forth, and its last step leaves for the next page. Panes cross-fade.
+  function storyPager(root, page, panes, last) {
+    if (!state.pane) state.pane = {};
+    var ids = panes.map(function (P) { return P[0]; });
+    if (ids.indexOf(state.pane[page]) < 0) state.pane[page] = ids[0];
+    root.classList.add('story');
+    var nav = document.getElementById('storynav'); nav.textContent = ''; nav.hidden = false;
+    var links = panes.map(function (P, i) {
+      var b = el('button', { type: 'button', 'class': 'storylink', 'data-pane': P[0], onclick: function () { show(P[0]); } }, [el('span', { 'class': 'storynum', text: String(i + 1) }), P[1]]);
+      nav.appendChild(b); return b;
+    });
+    var back = el('button', { type: 'button', 'class': 'ghost storyback', onclick: function () { var i = ids.indexOf(state.pane[page]); if (i > 0) show(ids[i - 1]); } }, ['← Back']);
+    var next = el('button', { type: 'button', 'class': 'primary storynext', onclick: function () { var i = ids.indexOf(state.pane[page]); if (i < ids.length - 1) show(ids[i + 1]); else { last[1](); window.scrollTo(0, 0); } } });
+    root.appendChild(el('div', { 'class': 'sumbar exbar', role: 'region', 'aria-label': 'Story navigation' }, [el('div', { 'class': 'sumgo' }, [back, next])]));
+    function mark() {
+      var cur = state.pane[page], i = ids.indexOf(cur);
+      ids.forEach(function (id) { var sec = document.getElementById(id); if (sec) sec.classList.toggle('cur', id === cur); });
+      labels();
+    }
+    function labels() {
+      var i = ids.indexOf(state.pane[page]);
+      links.forEach(function (b, k) { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+      back.hidden = i === 0;
+      next.textContent = i < ids.length - 1 ? 'Next: ' + panes[i + 1][1] + ' →' : last[0];
+      setHdr();
+    }
+    var busy = null;
+    function show(id) {
+      if (id === state.pane[page] || !document.getElementById(id)) return;
+      var old = root.querySelector('section.card.cur');
+      state.pane[page] = id; labels(); // set at once, so quick clicks step on from here
+      if (busy) clearTimeout(busy);
+      if (old) old.classList.add('leaving');
+      busy = setTimeout(function () {
+        busy = null; root.querySelectorAll('section.card.leaving').forEach(function (x) { x.classList.remove('leaving'); });
+        mark(); window.scrollTo(0, 0);
+      }, old ? 220 : 0);
+    }
+    mark();
   }
+  // the header's height, for things that stick below it
+  function setHdr() { var h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); }
+  window.addEventListener('resize', setHdr);
+  document.addEventListener('keydown', function (ev) {
+    if (state.stage !== 'overview' || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    var t = ev.target, tag = t && t.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    var b = ev.key === 'ArrowRight' ? document.querySelector('#overview .storynext') : ev.key === 'ArrowLeft' ? document.querySelector('#overview .storyback:not([hidden])') : null;
+    if (b) { ev.preventDefault(); b.click(); }
+  });
   // ------------------------------------------------------------ second overview: PS3 with a = (1, 1, 1, -3), the paper's example
   // Coordinates are the flows on the arcs (0,3), (1,3), (2,3), as in the paper's figure, all on the same scale.
   var PS_VERTS = ['000', '100', '110', '020', '021', '111', '102', '003'];
@@ -2258,7 +2304,7 @@
       el('p', { 'class': 'intro', text: 'Every framed graph and netflow vector works the same way: permutation flows give a subdivision into cells, counted by the Kostant partition function, and permutation flow shuffles refine it to a triangulation, counted by the Lidskii formula. Orienting the flips gives the weak order on each.' }),
       el('div', { 'class': 'row wrap' }, [el('button', { type: 'button', 'class': 'primary', id: 'btn-start-ps', onclick: function () { go('graph'); } }, ['Start: choose a graph →'])])
     ], 'ps-build'));
-    root.appendChild(exampleBar([['Next: Build your own graph →', function () { go('graph'); }, 'primary']]));
+    storyPager(root, 'ps', [['ps-graph', 'The graph'], ['ps-framings', 'Cells and simplices'], ['ps-build', 'Build your own']], ['Next: Build your own graph →', function () { go('graph'); }]);
   }
   function layered(items, W, gapX, gapY, rankOf) {
     var rows = {}, maxR = 0, pos = {}, xOf = {}, byId = {}, memo = {};

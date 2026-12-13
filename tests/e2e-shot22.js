@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const p=await b.newPage({viewport:{width:1400,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|net::/.test(m.text()))errs.push(m.text())});
-await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(600);await p.click('#ov-play');
+await p.goto('file://'+__dirname+'/../index.html');await p.evaluate(()=>document.body.classList.add('allpanes'));await p.waitForTimeout(600);await p.click('#ov-play');
 if(!(await p.$('#ov-flows .cpoint.sphere'))||!(await p.$('#ov-flows .cshadow'))||!(await p.$('#ov-flows .chair'))) errs.push('card A point is missing its sphere, shadow or hairline');
 if(await p.$('#ov-locate')) errs.push('the flow locator should be gone');
 // adjacency card: clicking a dual-graph edge compares two cliques that share 3 of 4 routes

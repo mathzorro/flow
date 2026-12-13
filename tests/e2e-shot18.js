@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + require('path').resolve(__dirname, '../index.html')); await p.waitForTimeout(300); await p.evaluate(() => { window.__pf.state.ov.paused = true; }); // the drifting point rebuilds the cube every frame
+  await p.goto('file://' + require('path').resolve(__dirname, '../index.html')); await p.evaluate(() => document.body.classList.add('allpanes')); await p.waitForTimeout(300); await p.evaluate(() => { window.__pf.state.ov.paused = true; }); // the drifting point rebuilds the cube every frame
   let i = 0;
   for (const [yaw, pitch] of [[-0.62, 0.42], [0.9, 0.3], [2.4, -0.5], [-2.2, 1.0]]) {
     await p.evaluate(([y, q]) => { const s = window.__pf.state; s.ov.yaw = y; s.ov.pitch = q; window.__pf.go('overview'); }, [yaw, pitch]);

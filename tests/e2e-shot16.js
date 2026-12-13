@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const p = await b.newPage({ viewport: { width: 1400, height: 1000 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + require('path').resolve(__dirname, '../index.html'));
+  await p.goto('file://' + require('path').resolve(__dirname, '../index.html')); await p.evaluate(() => document.body.classList.add('allpanes'));
   await p.waitForTimeout(500);
   await p.screenshot({ path: '/tmp/ov1.png', fullPage: true });
   await p.click('.rchip[data-bits="101"]');

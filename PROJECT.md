@@ -356,3 +356,15 @@ The project root is `/mnt/project-files/permutation-flow-explorer/`, a shared pr
   - **Bottom bars:** `exampleBar(buttons)` now holds only a button: "Next: Multiple inflows →" on the oru₃ page and "Next: Build your own graph →" on the PS₃ page. The pane links and kicker were removed. The bar is a compact black chip at the bottom right.
   - **All bottom bars** (`.sumbar`, including the Graph and Framing step summaries) are black (#222) with white text and a tan (#d7ceb2) primary button; the warning states use an inset stripe.
   - **Tests:** e2e-shot21 checks the pane order and titles, no subheadings, distinct neighbouring colours, and the bar contents and colours on the three pages. e2e-shot19 and e2e-shot24 now look at `#ov-framing`.
+- **Story navigation, one pane at a time (Dec 13):** the user's choice after a scrollytelling draft was rejected (the panes themselves must not change; no element stays on screen across panes; no graph on the title pane).
+  - **Sticky header** (`body.cfpage header.top`, `position: sticky`). Its height is kept in the CSS variable `--hdr` (`setHdr`), and sticky side panels (`.hsside`, `.famleft`) sit below it.
+  - **Story strip** `#storynav` inside the header, under the stage navigation: numbered pane names. On the oru₃ page they are Polytope, Flows, Simplices, Framing, Interior, Adjacency, Order, Objects and More inflows. On the PS₃ page they are The graph, Cells and simplices, and Build your own. The current name is tan and earlier ones are filled. Clicking a name jumps to that pane. `setStage` empties and hides the strip; only `storyPager` fills it.
+  - **`storyPager(root, page, panes, last)`** replaces `exampleBar`:
+    - Only `section.card.cur` is shown. The other panes stay in the layout at full width with zero height and hidden, so drawings still measure correctly.
+    - Switching cross-fades: the old pane fades out over 0.2 s, then the new one fades and slides in (`panein`) and the window scrolls to the top.
+    - The current pane is stored in `state.pane[page]` and is set at once, so quick clicks step correctly.
+    - The bottom bar has "← Back" and "Next: ‹next pane› →". On the last pane, Next reads "Next: Multiple inflows →" (oru₃) or "Next: Build your own graph →" (PS₃).
+    - The left and right arrow keys work too, except while typing or using a slider.
+  - **Tab:** "Worked example" is renamed "Multiple inflows".
+  - **Test hook:** `body.allpanes` shows every pane. The e2e tests that work across panes add it right after loading. e2e-shot21 tests the pager itself: strip names, Back/Next, strip clicks, arrow keys, the PS₃ strip, and that the strip disappears on the Graph step.
+  - **Known:** run-all sometimes crashes a Playwright test with no output, apparently from load. Each test passes when run alone.

@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+__dirname+'/../index.html');await p.waitForTimeout(600);
+await p.goto('file://'+__dirname+'/../index.html');await p.evaluate(()=>document.body.classList.add('allpanes'));await p.waitForTimeout(600);
 await p.addStyleTag({content:'.exbar{display:none!important}'});
 const vb=()=>p.evaluate(()=>document.querySelector('#ov-framing .twgrid svg.graph').getAttribute('viewBox'));
 const v0=await vb(); for (const k of [1,2,3]) { await p.click('#ov-tw-'+k); if((await vb())!==v0) errs.push('twisting vertex '+k+' changed the frame'); }
